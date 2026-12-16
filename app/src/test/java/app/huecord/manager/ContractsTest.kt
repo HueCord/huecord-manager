@@ -1,6 +1,7 @@
 package app.huecord.manager
 
 import app.huecord.manager.domain.manager.BundleManager
+import app.huecord.manager.installer.step.patching.PatchStep
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -22,4 +23,13 @@ class ContractsTest {
 
     @Test
     fun moddedIconUsesTheHueCordColor() = assertEquals(0xFF8B5CF6.toInt(), BuildConfig.MODDED_APP_ICON)
+
+    @Test
+    fun moduleAsset() = assertEquals("app-release.apk", BundleManager.MODULE_ASSET)
+
+    @Test
+    fun patchNames() = assertEquals(
+        listOf("HueCord", "Change package name", "Change app name", "Enable debugging", "HueCord icon"),
+        listOf(PatchStep.HUECORD, PatchStep.PACKAGE_NAME, PatchStep.APP_NAME, PatchStep.DEBUGGABLE, PatchStep.ICON),
+    )
 }

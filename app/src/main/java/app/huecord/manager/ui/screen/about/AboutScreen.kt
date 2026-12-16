@@ -47,7 +47,6 @@ import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.ui.screen.libraries.LibrariesScreen
 import app.huecord.manager.ui.widgets.about.LinkItem
 import app.huecord.manager.ui.widgets.about.ListItem
-import app.huecord.manager.ui.widgets.about.UserEntry
 import app.huecord.manager.utils.*
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.LocalNavigator

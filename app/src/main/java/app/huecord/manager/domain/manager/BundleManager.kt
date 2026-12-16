@@ -138,6 +138,7 @@ class BundleManager(
         private const val TAG = "BundleManager"
         internal const val BUNDLE_ASSET = "huecord.reseam"
         private const val DISCORD_PACKAGE = "com.discord"
+        internal const val MODULE_ASSET = "app-release.apk"
     }
 }
 
@@ -145,5 +146,5 @@ data class PatchBundle(val file: File, val signer: String, val release: String?,
     val custom get() = release == null
 
     val moduleUrl get() = "https://github.com/${BuildConfig.REPO}/releases/" +
-        (release?.let { "download/$it" } ?: "latest/download") + "/app-release.apk"
+        (release?.let { "download/$it" } ?: "latest/download") + "/${BundleManager.MODULE_ASSET}"
 }

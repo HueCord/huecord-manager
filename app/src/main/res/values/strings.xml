@@ -158,7 +158,6 @@
     <string name="label_team">Team</string>
     <string name="label_special_thanks">Special thanks</string>
     <string name="label_based_on">Based on</string>
-    <string name="label_translate">Translate</string>
 
     <string name="battery_opt_title">Battery Optimization</string>
     <string name="battery_opt_description">Disabling battery optimization is required to keep downloads running reliably in the background or when the screen is off.</string>

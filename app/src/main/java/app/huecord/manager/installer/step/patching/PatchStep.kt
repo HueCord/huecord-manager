@@ -99,7 +99,7 @@ class PatchStep(private val outputDir: File) : Step() {
         is RunEvent.PatchesReverted -> i("Reapplying ${event.patches.joinToString()}")
     }
 
-    private companion object {
+    internal companion object {
         const val HUECORD = "HueCord"
         const val PACKAGE_NAME = "Change package name"
         const val APP_NAME = "Change app name"
