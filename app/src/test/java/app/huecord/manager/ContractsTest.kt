@@ -36,4 +36,7 @@ class ContractsTest {
             .map { "app.huecord.patches.discord.$it" },
         listOf(PatchStep.HUECORD, PatchStep.PACKAGE_NAME, PatchStep.APP_NAME, PatchStep.DEBUGGABLE, PatchStep.ICON),
     )
+
+    @Test
+    fun bundlePublicKey() = assertEquals("6e1a3b1d1b7cf8bee1c2e21e42cb9a0f2e5cc6e41854c0871eaeb04bf4e02518", BuildConfig.BUNDLE_PUBLIC_KEY)
 }
