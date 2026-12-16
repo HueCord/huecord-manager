@@ -142,6 +142,14 @@ class AboutScreen : Screen {
                                 link = BuildConfig.INVITE_LINK,
                             )
                         }
+
+                        if (hasLink(BuildConfig.DONATE_LINK)) {
+                            LinkItem(
+                                icon = R.drawable.ic_donate,
+                                label = R.string.label_donate,
+                                link = BuildConfig.DONATE_LINK,
+                            )
+                        }
                     }
                 }
 

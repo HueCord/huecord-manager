@@ -155,6 +155,7 @@
 
     <string name="label_github">GitHub</string>
     <string name="label_discord">Discord</string>
+    <string name="label_donate">Donate</string>
     <string name="label_team">Team</string>
     <string name="label_special_thanks">Special thanks</string>
     <string name="label_based_on">Based on</string>

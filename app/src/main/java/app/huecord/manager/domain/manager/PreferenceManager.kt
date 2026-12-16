@@ -9,14 +9,18 @@ import java.util.concurrent.TimeUnit
 
 class PreferenceManager(context: Context, paths: PathManager) :
     BasePreferenceManager(context.getSharedPreferences("prefs", Context.MODE_PRIVATE)) {
+    companion object {
+        const val DEFAULT_APP_NAME = "Discord"
+        const val DEFAULT_PATCH_ICON = false
+    }
 
     var packageName by stringPreference("package_name", BuildConfig.MODDED_APP_PACKAGE_NAME)
 
-    var appName by stringPreference("app_name", BuildConfig.MOD_NAME)
+    var appName by stringPreference("app_name", DEFAULT_APP_NAME)
 
     var moduleVersion by stringPreference("module_version", "")
 
-    var patchIcon by booleanPreference("patch_icon", true)
+    var patchIcon by booleanPreference("patch_icon", DEFAULT_PATCH_ICON)
 
     var debuggable by booleanPreference("debuggable", false)
 

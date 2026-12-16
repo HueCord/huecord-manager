@@ -10,6 +10,7 @@ import app.huecord.manager.domain.repository.RestRepository
 import app.huecord.manager.network.dto.Release
 import app.huecord.manager.network.utils.dataOrNull
 import app.huecord.manager.utils.DiscordVersion
+import app.huecord.manager.utils.deviceAbis
 import app.reseam.sdk.Compatibility
 import app.reseam.sdk.InspectRequest
 import app.reseam.sdk.Problem
@@ -100,6 +101,7 @@ class BundleManager(
             InspectRequest(
                 splitPaths = emptyList(),
                 bundlePaths = listOf(file.absolutePath),
+                deviceAbis = deviceAbis(),
                 trust = Trust(keys = listOfNotNull(BuildConfig.BUNDLE_PUBLIC_KEY.takeIf { release != null })),
             ),
         )

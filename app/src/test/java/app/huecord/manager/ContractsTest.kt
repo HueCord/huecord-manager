@@ -19,7 +19,10 @@ class ContractsTest {
     fun managerPackage() = assertEquals("app.huecord.manager", BuildConfig.APPLICATION_ID)
 
     @Test
-    fun discordInviteIsHiddenUntilProvided() = assertEquals("", BuildConfig.INVITE_LINK)
+    fun discordInvite() = assertEquals("https://discord.gg/AutoQuest", BuildConfig.INVITE_LINK)
+
+    @Test
+    fun donateLink() = assertEquals("https://zpaysolution.com/donate/darkmode", BuildConfig.DONATE_LINK)
 
     @Test
     fun moddedIconUsesTheHueCordColor() = assertEquals(0xFF8B5CF6.toInt(), BuildConfig.MODDED_APP_ICON)
@@ -29,7 +32,8 @@ class ContractsTest {
 
     @Test
     fun patchNames() = assertEquals(
-        listOf("HueCord", "Change package name", "Change app name", "Enable debugging", "HueCord icon"),
+        listOf("huecord", "changePackageName", "changeAppName", "enableDebugging", "huecordIcon")
+            .map { "app.huecord.patches.discord.$it" },
         listOf(PatchStep.HUECORD, PatchStep.PACKAGE_NAME, PatchStep.APP_NAME, PatchStep.DEBUGGABLE, PatchStep.ICON),
     )
 }

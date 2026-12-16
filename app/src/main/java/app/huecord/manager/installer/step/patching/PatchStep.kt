@@ -14,6 +14,7 @@ import app.huecord.manager.installer.step.download.DownloadModStep
 import app.huecord.manager.installer.step.download.DownloadResourcesStep
 import app.huecord.manager.installer.util.Logger
 import app.huecord.manager.installer.util.Signer
+import app.huecord.manager.utils.deviceAbis
 import app.reseam.sdk.LogLevel
 import app.reseam.sdk.OptionValue
 import app.reseam.sdk.PatchOutput
@@ -53,7 +54,8 @@ class PatchStep(private val outputDir: File) : Step() {
             trust = Trust(keys = listOf(bundle.signer)),
             selection = selection(module),
             output = PatchOutput.SplitDir(outputDir.absolutePath),
-            signing = Signer.keyFiles,
+            deviceAbis = deviceAbis(),
+            signing = Signer.identity,
         )
 
         val outcome = withContext(Dispatchers.IO) {
@@ -82,6 +84,8 @@ class PatchStep(private val outputDir: File) : Step() {
     private fun Logger.log(event: RunEvent) = when (event) {
         is RunEvent.Info -> i(event.message)
 
+        is RunEvent.PhaseStarted -> d("Phase ${event.phase.name.lowercase()}")
+
         is RunEvent.PatchStarted -> d("Applying ${event.patch}")
 
         is RunEvent.PatchLog -> when (event.field0.level) {
@@ -100,10 +104,11 @@ class PatchStep(private val outputDir: File) : Step() {
     }
 
     internal companion object {
-        const val HUECORD = "HueCord"
-        const val PACKAGE_NAME = "Change package name"
-        const val APP_NAME = "Change app name"
-        const val DEBUGGABLE = "Enable debugging"
-        const val ICON = "HueCord icon"
+        private const val PATCHES = "app.huecord.patches.discord"
+        const val HUECORD = "$PATCHES.huecord"
+        const val PACKAGE_NAME = "$PATCHES.changePackageName"
+        const val APP_NAME = "$PATCHES.changeAppName"
+        const val DEBUGGABLE = "$PATCHES.enableDebugging"
+        const val ICON = "$PATCHES.huecordIcon"
     }
 }
