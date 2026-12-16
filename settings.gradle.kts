@@ -1,4 +1,4 @@
-rootProject.name = "valenced-manager"
+rootProject.name = "huecord-manager"
 
 pluginManagement {
     repositories {

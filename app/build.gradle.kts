@@ -7,31 +7,31 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-/** Valenced's Reseam patches public key. */
+/** HueCord's Reseam patches public key. */
 val patchesPublicKey = providers.gradleProperty("patchesPublicKey").orNull.orEmpty().also {
     require(it.matches(Regex("[0-9a-f]{64}"))) {
-        "Set patchesPublicKey in gradle.properties to the hex public key Valenced patch bundle is signed with"
+        "Set patchesPublicKey in gradle.properties to the hex public key HueCord patch bundle is signed with"
     }
 }
 
 android {
-    namespace = "app.valenced.manager"
+    namespace = "app.huecord.manager"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "app.valenced.manager"
+        applicationId = "app.huecord.manager"
         minSdk = 28
         targetSdk = 34
         versionName = version.toString()
         versionCode = versionName!!.removePrefix("v").split("-").first().replace(".", "").toInt()
 
-        buildConfigField("String", "MOD_NAME", "\"Valenced\"")
-        buildConfigField("String", "REPO", "\"Valenced/valenced\"")
+        buildConfigField("String", "MOD_NAME", "\"HueCord\"")
+        buildConfigField("String", "REPO", "\"HueCord/huecord\"")
         buildConfigField("String", "BUNDLE_PUBLIC_KEY", "\"$patchesPublicKey\"")
-        buildConfigField("String", "ORG_LINK", "\"https://github.com/Valenced\"")
-        buildConfigField("String", "INVITE_LINK", "\"https://discord.com/invite/dtBTQHYSx4\"")
-        buildConfigField("String", "MODDED_APP_PACKAGE_NAME", "\"app.valenced\"")
-        buildConfigField("int", "MODDED_APP_ICON", "0xFF37EBFF")
+        buildConfigField("String", "ORG_LINK", "\"https://github.com/HueCord\"")
+        buildConfigField("String", "INVITE_LINK", "\"\"")
+        buildConfigField("String", "MODDED_APP_PACKAGE_NAME", "\"app.huecord\"")
+        buildConfigField("int", "MODDED_APP_ICON", "0xFF8B5CF6")
         buildConfigField("int", "MODDED_APP_ICON_ALPHA", "0xFFFBB33C")
         buildConfigField("int", "MODDED_APP_ICON_OTHER", "0xFFD3575E")
 
@@ -115,6 +115,7 @@ composeCompiler {
 
 dependencies {
     implementation(platform(libs.compose.bom))
+    testImplementation(libs.junit)
 
     implementation(libs.bundles.accompanist)
     implementation(libs.bundles.androidx)

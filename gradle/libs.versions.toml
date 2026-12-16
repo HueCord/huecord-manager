@@ -1,4 +1,5 @@
 [versions]
+junit = "4.13.2"
 # Plugins
 agp = "9.4.1"
 kotlin = "2.4.20"
@@ -28,6 +29,7 @@ shizuku = "13.1.0"
 voyager = "1.1.0-alpha04"
 
 [libraries]
+junit = { group = "junit", name = "junit", version.ref = "junit" }
 
 # Accompanist
 accompanist-pager = { group = "com.google.accompanist", name = "accompanist-pager", version.ref = "accompanist" }
