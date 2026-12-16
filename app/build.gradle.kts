@@ -135,6 +135,7 @@ fun getCurrentBranch(): String? = exec("git", "symbolic-ref", "--short", "HEAD")
 fun getLatestCommit(): String? = exec("git", "rev-parse", "--short", "HEAD")
 
 fun hasLocalCommits(): Boolean {
+    if (System.getenv("RELEASE_BUILD") == "true") return false
     val branch = getCurrentBranch() ?: return false
     return exec("git", "log", "origin/$branch..HEAD")?.isNotBlank() ?: false
 }

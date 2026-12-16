@@ -23,6 +23,7 @@ jobs:
     permissions:
       contents: write
     env:
+      CERT_SHA256: df1f5349ef789e2868ab63f2ef891fb16a882af4dc117a5104c6987a80c427b2
       VERSION_NAME: ${{ inputs.versionName }}
       TAG: v${{ inputs.versionName }}
     steps:
@@ -87,13 +88,16 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ vars.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          RELEASE_BUILD: true
         run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
 
       - name: Collect APK
         run: |
           mkdir dist
           mv app/build/outputs/apk/release/*-release.apk dist/HueCord-Manager.apk
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs dist/HueCord-Manager.apk | head -3
+          set -o pipefail
+          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          "${build_tools}apksigner" verify --print-certs dist/HueCord-Manager.apk | tee /dev/stderr | grep -q "$CERT_SHA256"
 
       - name: Create release
         env:
