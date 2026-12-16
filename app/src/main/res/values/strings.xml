@@ -129,6 +129,8 @@
     <string name="settings_advanced">Advanced</string>
     <string name="settings_advanced_description">Modify downloading and installation</string>
     <string name="settings_mirror">Download mirror</string>
+    <string name="mirror_default">Default mirror</string>
+    <string name="mirror_alternative">Alternative mirror</string>
     <string name="settings_auto_clear_cache">Clear cache automatically</string>
     <string name="settings_auto_clear_cache_description">Clears cache when Discord gets an update</string>
 

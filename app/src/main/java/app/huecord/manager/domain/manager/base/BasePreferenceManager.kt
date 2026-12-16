@@ -7,6 +7,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.core.content.edit
 import java.io.File
+import app.huecord.manager.utils.enumOrDefault
 import kotlin.reflect.KProperty
 
 abstract class BasePreferenceManager(
@@ -27,7 +28,7 @@ abstract class BasePreferenceManager(
         File(getString(key, defaultValue.absolutePath))
 
     protected inline fun <reified E : Enum<E>> getEnum(key: String, defaultValue: E) =
-        enumValueOf<E>(getString(key, defaultValue.name))
+        enumOrDefault(getString(key, defaultValue.name), defaultValue)
 
     protected fun putString(key: String, value: String?) = prefs.edit { putString(key, value) }
     private fun putBoolean(key: String, value: Boolean) = prefs.edit { putBoolean(key, value) }

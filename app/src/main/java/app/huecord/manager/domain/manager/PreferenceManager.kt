@@ -45,12 +45,6 @@ class PreferenceManager(context: Context, paths: PathManager) :
     var allowDowngrade by booleanPreference("allow_downgrade", false)
 
     var hasAskedForBatteryOpt by booleanPreference("has_asked_for_battery_opt", false)
-
-    init {
-        if (mirror !in Mirror.entries) {
-            mirror = Mirror.DEFAULT
-        }
-    }
 }
 
 enum class Theme(@StringRes val labelRes: Int) {
@@ -70,9 +64,9 @@ enum class UpdateCheckerDuration(@StringRes val labelRes: Int, val time: Long, v
     WEEKLY(R.string.duration_weekly, 7, TimeUnit.DAYS)
 }
 
-enum class Mirror(val baseUrl: String) {
-    DEFAULT("https://proxy.vd.ushie.dev"),
-    VENDETTA("https://tracker.vendetta.rocks"),
+enum class Mirror(val baseUrl: String, @StringRes val labelRes: Int) {
+    DEFAULT("https://proxy.vd.ushie.dev", R.string.mirror_default),
+    ALTERNATIVE("https://tracker.vendetta.rocks", R.string.mirror_alternative),
 }
 
 enum class InstallMethod(@StringRes val labelRes: Int) {

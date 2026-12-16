@@ -20,7 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.core.net.toUri
 import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.koin.getScreenModel
 import cafe.adriel.voyager.navigator.LocalNavigator
@@ -72,7 +71,7 @@ class AdvancedSettings: Screen {
                     label = stringResource(R.string.settings_mirror),
                     pref = prefs.mirror,
                     labelFactory = {
-                        it.baseUrl.toUri().authority ?: it.baseUrl
+                        ctx.getString(it.labelRes)
                     },
                     onPrefChange = {
                         prefs.mirror = it
