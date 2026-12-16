@@ -1,36 +1,6 @@
-# 👋 Contribution guidelines
+# 👋 Como contribuir
 
-This document describes how to contribute to HueCord Manager.
-
-## 📖 Resources to help you get started
-
-* [Issues](https://github.com/HueCord/huecord-manager/issues) are where we keep track of bugs and feature requests
-
-## 🙏 Submitting a feature request
-
-Features can be requested by opening an issue using the
-[Feature request issue template](https://github.com/HueCord/huecord-manager/issues/new?assignees=&labels=Feature+request&projects=&template=feature_request.yml&title=feat%3A+).
-
-> **Note**
-> Requests can be accepted or rejected at the discretion of maintainers of HueCord Manager.
-> Good motivation has to be provided for a request to be accepted.
-
-## 🐞 Submitting a bug report
-
-If you encounter a bug while using HueCord Manager, open an issue using the
-[Bug report issue template](https://github.com/HueCord/huecord-manager/issues/new?assignees=&labels=Bug+report&projects=&template=bug_report.yml&title=bug%3A+).
-
-## 📝 How to contribute
-
-1. Before contributing, it is recommended to open an issue to discuss your change
-   with the maintainers of HueCord Manager. This will help you determine whether your change is acceptable
-   and whether it is worth your time to implement it
-2. Development happens on the `dev` branch. Fork the repository and create your branch from `dev`
-3. Commit your changes
-4. Submit a pull request to the `dev` branch of the repository and reference issues
-   that your pull request closes in the description of your pull request
-5. Our team will review your pull request and provide feedback. Once your pull request is approved,
-   it will be merged into the `dev` branch and will be included in the next release of HueCord Manager
-
-❤️ Thank you for considering contributing to HueCord Manager,  
-HueCord
+- Use as [issues](https://github.com/HueCord/huecord-manager/issues) para relatar bugs e pedir recursos, com os modelos de **Bug report** e **Feature request**.
+- Antes de uma mudança grande, abra uma issue para conversar sobre ela.
+- O desenvolvimento acontece na branch `dev`: crie a sua branch a partir dela e abra o pull request para ela.
+- Antes de enviar, rode `./gradlew testDebugUnitTest assembleDebug`.
