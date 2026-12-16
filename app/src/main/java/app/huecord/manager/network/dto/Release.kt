@@ -7,11 +7,8 @@ import kotlinx.serialization.Serializable
 data class Release(
     @SerialName("tag_name") val tagName: String,
     @SerialName("name") val versionName: String,
-    @SerialName("assets") val assets: List<Asset>
+    @SerialName("assets") val assets: List<Asset>,
 )
 
 @Serializable
-data class Asset(
-    val name: String,
-    @SerialName("browser_download_url") val browserDownloadUrl: String
-)
+data class Asset(val name: String, @SerialName("browser_download_url") val browserDownloadUrl: String)

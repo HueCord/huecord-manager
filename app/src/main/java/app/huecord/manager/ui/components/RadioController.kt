@@ -20,7 +20,7 @@ inline fun <reified E : Enum<E>> EnumRadioController(
     default: E,
     excludedOptions: List<E> = emptyList(),
     labelFactory: (E) -> String = { it.toString() },
-    crossinline onChoiceSelected: (E) -> Unit
+    crossinline onChoiceSelected: (E) -> Unit,
 ) {
     var choice by remember { mutableStateOf(default) }
 
@@ -33,7 +33,7 @@ inline fun <reified E : Enum<E>> EnumRadioController(
                         choice = it
                         onChoiceSelected(it)
                     },
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(labelFactory(it))
                 Spacer(Modifier.weight(1f))
@@ -42,9 +42,9 @@ inline fun <reified E : Enum<E>> EnumRadioController(
                     onClick = {
                         choice = it
                         onChoiceSelected(it)
-                    })
+                    },
+                )
             }
         }
     }
-
 }

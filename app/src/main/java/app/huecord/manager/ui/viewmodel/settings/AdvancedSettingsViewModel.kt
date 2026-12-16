@@ -4,8 +4,6 @@ import android.content.Context
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
-import cafe.adriel.voyager.core.model.ScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.InstallMethod
 import app.huecord.manager.domain.manager.PathManager
@@ -14,6 +12,8 @@ import app.huecord.manager.domain.manager.UpdateCheckerDuration
 import app.huecord.manager.installer.shizuku.ShizukuPermissions
 import app.huecord.manager.updatechecker.worker.UpdateWorker
 import app.huecord.manager.utils.showToast
+import cafe.adriel.voyager.core.model.ScreenModel
+import cafe.adriel.voyager.core.model.screenModelScope
 import kotlinx.coroutines.launch
 
 class AdvancedSettingsViewModel(
@@ -31,13 +31,14 @@ class AdvancedSettingsViewModel(
         val wm = WorkManager.getInstance(context)
         when (updateCheckerDuration) {
             UpdateCheckerDuration.DISABLED -> wm.cancelUniqueWork("app.huecord.manager.UPDATE_CHECK")
+
             else -> wm.enqueueUniquePeriodicWork(
                 "app.huecord.manager.UPDATE_CHECK",
                 ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
                 PeriodicWorkRequestBuilder<UpdateWorker>(
                     updateCheckerDuration.time,
-                    updateCheckerDuration.unit
-                ).build()
+                    updateCheckerDuration.unit,
+                ).build(),
             )
         }
     }
@@ -55,5 +56,4 @@ class AdvancedSettingsViewModel(
             else -> prefs.installMethod = method
         }
     }
-
 }

@@ -13,8 +13,9 @@ import java.util.Date
 data class LogEntry(
     val message: String,
     val level: Level,
-    private val timestampMillis: Long = Clock.System.now().toEpochMilliseconds()
-): Parcelable, Serializable {
+    private val timestampMillis: Long = Clock.System.now().toEpochMilliseconds(),
+) : Parcelable,
+    Serializable {
 
     override fun describeContents() = 0
 
@@ -24,22 +25,18 @@ data class LogEntry(
         dest.writeLong(timestampMillis)
     }
 
-    override fun toString(): String {
-        return "${formatTimestamp()} [${level.name[0]}] $message"
-    }
+    override fun toString(): String = "${formatTimestamp()} [${level.name[0]}] $message"
 
     @SuppressLint("SimpleDateFormat")
-    fun formatTimestamp(): String {
-        return SimpleDateFormat("MM-dd-yyyy h:mm:ssa").format(Date(timestampMillis))
-    }
+    fun formatTimestamp(): String = SimpleDateFormat("MM-dd-yyyy h:mm:ssa").format(Date(timestampMillis))
 
     enum class Level {
         DEBUG,
         INFO,
-        ERROR
+        ERROR,
     }
 
-    companion object CREATOR: Parcelable.Creator<LogEntry?> {
+    companion object CREATOR : Parcelable.Creator<LogEntry?> {
 
         override fun createFromParcel(source: Parcel): LogEntry {
             val message = source.readString()!!
@@ -48,10 +45,6 @@ data class LogEntry(
             return LogEntry(message, level, timestamp)
         }
 
-        override fun newArray(size: Int): Array<LogEntry?> {
-            return arrayOfNulls(size)
-        }
-
+        override fun newArray(size: Int): Array<LogEntry?> = arrayOfNulls(size)
     }
-
 }

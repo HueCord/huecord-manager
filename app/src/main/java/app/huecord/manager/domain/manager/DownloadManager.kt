@@ -11,33 +11,14 @@ import java.io.File
 import java.io.IOException
 import java.net.SocketTimeoutException
 
-class DownloadManager(
-    private val httpClient: HttpClient
-) {
+class DownloadManager(private val httpClient: HttpClient) {
 
-    suspend fun downloadUpdate(
-        url: String,
-        out: File,
-        onProgressUpdate: (Float?) -> Unit
-    ): DownloadResult {
-        return download(url, out) { progress ->
+    suspend fun downloadUpdate(url: String, out: File, onProgressUpdate: (Float?) -> Unit): DownloadResult =
+        download(url, out) { progress ->
             onProgressUpdate(progress)
         }
-    }
 
-    /**
-     * Starts a cancellable download using Ktor.
-     * If the current [CoroutineScope] is cancelled, then the download will be cancelled.
-     * @param url Remote src url.
-     * @param out Target path to download to.
-     * @param onProgressUpdate Callback for progress updates in a `[0,1]` range. `null` is emitted
-     *                         once at the start to indicate a pending state.
-     */
-    suspend fun download(
-        url: String,
-        out: File,
-        onProgressUpdate: (Float?) -> Unit
-    ): DownloadResult {
+    suspend fun download(url: String, out: File, onProgressUpdate: (Float?) -> Unit): DownloadResult {
         onProgressUpdate(null)
         out.parentFile?.mkdirs()
 
@@ -94,8 +75,6 @@ class DownloadManager(
             val difference = totalBytes - bytesCopied
             val percentageDifference = difference.toFloat() / totalBytes.toFloat()
 
-            // We consider a download incomplete if more than 1% of the data is missing, because
-            // sometimes the content length provided by the server can be slightly off
             if (percentageDifference > 0.01f) {
                 tempOut.delete()
                 return DownloadResult.Error("Download incomplete. Expected $totalBytes bytes, but got $bytesCopied")

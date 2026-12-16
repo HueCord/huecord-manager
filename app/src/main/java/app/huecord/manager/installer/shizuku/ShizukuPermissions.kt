@@ -30,5 +30,4 @@ object ShizukuPermissions {
             Shizuku.requestPermission(REQUEST_CODE)
         }
     }
-
 }

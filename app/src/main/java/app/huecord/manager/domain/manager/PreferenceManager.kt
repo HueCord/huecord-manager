@@ -50,7 +50,7 @@ class PreferenceManager(context: Context, paths: PathManager) :
 enum class Theme(@StringRes val labelRes: Int) {
     SYSTEM(R.string.theme_system),
     LIGHT(R.string.theme_light),
-    DARK(R.string.theme_dark)
+    DARK(R.string.theme_dark),
 }
 
 enum class UpdateCheckerDuration(@StringRes val labelRes: Int, val time: Long, val unit: TimeUnit) {
@@ -61,7 +61,7 @@ enum class UpdateCheckerDuration(@StringRes val labelRes: Int, val time: Long, v
     BIHOURLY(R.string.duration_bihourly, 2, TimeUnit.HOURS),
     TWICE_DAILY(R.string.duration_twice_daily, 12, TimeUnit.HOURS),
     DAILY(R.string.duration_daily, 1, TimeUnit.DAYS),
-    WEEKLY(R.string.duration_weekly, 7, TimeUnit.DAYS)
+    WEEKLY(R.string.duration_weekly, 7, TimeUnit.DAYS),
 }
 
 enum class Mirror(val baseUrl: String, @StringRes val labelRes: Int) {
@@ -71,5 +71,5 @@ enum class Mirror(val baseUrl: String, @StringRes val labelRes: Int) {
 
 enum class InstallMethod(@StringRes val labelRes: Int) {
     DEFAULT(R.string.default_installer),
-    SHIZUKU(R.string.shizuku_installer)
+    SHIZUKU(R.string.shizuku_installer),
 }

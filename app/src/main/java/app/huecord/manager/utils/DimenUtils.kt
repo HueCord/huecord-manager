@@ -10,5 +10,4 @@ object DimenUtils {
 
     val navBarPadding: Dp
         @Composable get() = WindowInsets.systemBars.asPaddingValues().calculateBottomPadding()
-
 }

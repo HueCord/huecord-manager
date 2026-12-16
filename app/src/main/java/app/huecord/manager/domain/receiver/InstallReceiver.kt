@@ -8,7 +8,9 @@ import app.huecord.manager.domain.manager.InstallManager
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-class InstallReceiver : BroadcastReceiver(), KoinComponent {
+class InstallReceiver :
+    BroadcastReceiver(),
+    KoinComponent {
 
     private val installManager: InstallManager by inject()
 
@@ -16,5 +18,4 @@ class InstallReceiver : BroadcastReceiver(), KoinComponent {
     override fun onReceive(context: Context?, intent: Intent?) {
         installManager.getInstalled()
     }
-
 }

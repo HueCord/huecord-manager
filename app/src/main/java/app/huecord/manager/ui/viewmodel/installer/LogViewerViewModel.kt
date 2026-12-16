@@ -4,18 +4,15 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.app.ShareCompat
 import androidx.core.content.FileProvider
-import cafe.adriel.voyager.core.model.ScreenModel
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.R
 import app.huecord.manager.installer.util.LogEntry
 import app.huecord.manager.utils.copyText
 import app.huecord.manager.utils.showToast
+import cafe.adriel.voyager.core.model.ScreenModel
 import java.io.File
 
-class LogViewerViewModel(
-    private val context: Context,
-    val logs: List<LogEntry>
-): ScreenModel {
+class LogViewerViewModel(private val context: Context, val logs: List<LogEntry>) : ScreenModel {
 
     private val tempLogStorageDir = context.filesDir.resolve("logsTmp").also {
         it.mkdirs()
@@ -54,7 +51,7 @@ class LogViewerViewModel(
         val uri = FileProvider.getUriForFile(
             activityContext,
             BuildConfig.APPLICATION_ID + ".provider",
-            saved
+            saved,
         )
 
         ShareCompat.IntentBuilder(activityContext)
@@ -62,10 +59,9 @@ class LogViewerViewModel(
             .setStream(uri)
             .apply {
                 intent.apply {
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
             }
             .startChooser()
     }
-
 }

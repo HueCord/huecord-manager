@@ -12,10 +12,9 @@ import app.huecord.manager.utils.Intents
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-class UpdateWorker(
-    private val context: Context,
-    params: WorkerParameters
-) : CoroutineWorker(context, params), KoinComponent {
+class UpdateWorker(private val context: Context, params: WorkerParameters) :
+    CoroutineWorker(context, params),
+    KoinComponent {
 
     val bundleManager: BundleManager by inject()
     val installManager: InstallManager by inject()
@@ -31,13 +30,13 @@ class UpdateWorker(
             context.sendBroadcast(
                 Intent(
                     context,
-                    UpdateBroadcastReceiver::class.java
+                    UpdateBroadcastReceiver::class.java,
                 ).apply {
                     putExtra(Intents.Extras.VERSION, targetVersion.toVersionCode())
-                })
+                },
+            )
         }
 
         return Result.success()
     }
-
 }

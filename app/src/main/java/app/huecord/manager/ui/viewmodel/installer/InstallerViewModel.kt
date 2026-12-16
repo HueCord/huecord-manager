@@ -8,8 +8,6 @@ import androidx.compose.runtime.setValue
 import androidx.core.app.ShareCompat
 import androidx.core.content.FileProvider
 import app.huecord.manager.BuildConfig
-import cafe.adriel.voyager.core.model.ScreenModel
-import cafe.adriel.voyager.core.model.screenModelScope
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.InstallManager
 import app.huecord.manager.domain.manager.PathManager
@@ -18,6 +16,8 @@ import app.huecord.manager.installer.step.StepGroup
 import app.huecord.manager.installer.step.StepRunner
 import app.huecord.manager.utils.DiscordVersion
 import app.huecord.manager.utils.showToast
+import cafe.adriel.voyager.core.model.ScreenModel
+import cafe.adriel.voyager.core.model.screenModelScope
 import kotlinx.collections.immutable.ImmutableMap
 import kotlinx.collections.immutable.toImmutableMap
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +31,7 @@ class InstallerViewModel(
     private val context: Context,
     private val installManager: InstallManager,
     private val paths: PathManager,
-    discordVersion: DiscordVersion
+    discordVersion: DiscordVersion,
 ) : ScreenModel {
 
     val runner = StepRunner(discordVersion)
@@ -110,7 +110,6 @@ class InstallerViewModel(
     }
 
     private fun saveToAppStorage(): File {
-        // Delete old logs to prevent junk buildup
         tempLogStorageDir.deleteRecursively()
         tempLogStorageDir.mkdirs()
 
@@ -127,7 +126,7 @@ class InstallerViewModel(
         val uri = FileProvider.getUriForFile(
             activityContext,
             BuildConfig.APPLICATION_ID + ".provider",
-            saved
+            saved,
         )
 
         ShareCompat.IntentBuilder(activityContext)
@@ -135,10 +134,9 @@ class InstallerViewModel(
             .setStream(uri)
             .apply {
                 intent.apply {
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
             }
             .startChooser()
     }
-
 }

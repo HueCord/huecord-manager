@@ -7,9 +7,7 @@ import io.ktor.client.request.url
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-class RestService(
-    private val httpService: HttpService
-) {
+class RestService(private val httpService: HttpService) {
 
     suspend fun getLatestRelease(repo: String) = withContext(Dispatchers.IO) {
         httpService.request<Release> {
@@ -23,5 +21,4 @@ class RestService(
             parameter("page", page)
         }
     }
-
 }

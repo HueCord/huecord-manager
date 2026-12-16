@@ -11,15 +11,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun SettingsButton(
-    label: String,
-    onClick: () -> Unit = {}
-) {
+fun SettingsButton(label: String, onClick: () -> Unit = {}) {
     Box(
         modifier = Modifier
             .heightIn(min = 64.dp)
             .fillMaxWidth()
-            .padding(horizontal = 18.dp, vertical = 14.dp)
+            .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
         Button(onClick, modifier = Modifier.fillMaxWidth()) {
             Text(text = label)

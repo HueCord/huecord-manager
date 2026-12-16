@@ -10,10 +10,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.serialization.json.Json
 
-class HttpService(
-    val json: Json,
-    val http: HttpClient
-) {
+class HttpService(val json: Json, val http: HttpClient) {
 
     suspend inline fun <reified T> request(builder: HttpRequestBuilder.() -> Unit = {}): ApiResponse<T> {
         var body: String? = null
@@ -44,5 +41,4 @@ class HttpService(
 
         return response
     }
-
 }

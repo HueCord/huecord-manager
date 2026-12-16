@@ -11,8 +11,8 @@ import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.installer.step.download.DownloadBaseStep
 import app.huecord.manager.installer.step.download.DownloadLangStep
 import app.huecord.manager.installer.step.download.DownloadLibsStep
-import app.huecord.manager.installer.step.download.DownloadResourcesStep
 import app.huecord.manager.installer.step.download.DownloadModStep
+import app.huecord.manager.installer.step.download.DownloadResourcesStep
 import app.huecord.manager.installer.step.installing.InstallStep
 import app.huecord.manager.installer.step.patching.PatchStep
 import app.huecord.manager.installer.util.LogEntry
@@ -24,17 +24,8 @@ import kotlinx.coroutines.delay
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
-/**
- * Runs all installation steps in order
- *
- * Credit to rushii (github.com/rushiiMachine)
- *
- * @param discordVersion Version of Discord to inject HueCord into
- */
 @Stable
-class StepRunner(
-    private val discordVersion: DiscordVersion
-): KoinComponent {
+class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
 
     private val preferenceManager: PreferenceManager by inject()
     private val paths: PathManager by inject()
@@ -45,18 +36,15 @@ class StepRunner(
             Running Android ${Build.VERSION.RELEASE}, API level ${Build.VERSION.SDK_INT}
             Supported ABIs: ${Build.SUPPORTED_ABIS.joinToString()}
             Device: ${Build.MANUFACTURER} - ${Build.MODEL} (${Build.DEVICE})
-            ${if(Build.VERSION.SDK_INT > Build.VERSION_CODES.S) "SOC: ${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}\n" else "\n\n"} 
+            ${if (Build.VERSION.SDK_INT > Build.VERSION_CODES.S) "SOC: ${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}\n" else "\n\n"} 
             Adding ${BuildConfig.MOD_NAME} to Discord v$discordVersion
             
             
-        """.trimIndent()
+    """.trimIndent()
 
-    /**
-     * Logger associated with this runner
-     */
     val logger = Logger("StepRunner").also { logger ->
         debugInfo.split("\n").forEach {
-            logger.logs += LogEntry(it, LogEntry.Level.INFO) // Add debug information to logs but don't print to logcat
+            logger.logs += LogEntry(it, LogEntry.Level.INFO)
         }
     }
 
@@ -69,42 +57,23 @@ class StepRunner(
     var currentStep by mutableStateOf<Step?>(null)
         private set
 
-    /**
-     * Whether or not the patching/installation process has completed.
-     * Note that this does not mean all steps were finished successfully
-     */
     var completed by mutableStateOf<Boolean>(false)
         private set
 
-    /**
-     * Whether or not a download step failed, this is only for errors related to network conditions and not cancellations
-     */
     var downloadErrored by mutableStateOf<Boolean>(false)
 
-    /**
-     * List of steps to go through for this install
-     *
-     * ORDER MATTERS
-     */
     val steps: ImmutableList<Step> = buildList {
-        // Downloading
         add(DownloadBaseStep(discordDir, patchedDir, discordVersion.toVersionCode()))
         add(DownloadLibsStep(discordDir, patchedDir, discordVersion.toVersionCode()))
         add(DownloadLangStep(discordDir, patchedDir, discordVersion.toVersionCode()))
         add(DownloadResourcesStep(discordDir, patchedDir, discordVersion.toVersionCode()))
         add(DownloadModStep(patchedDir))
 
-        // Patching
         add(PatchStep(signedDir))
 
-        // Installing
         add(InstallStep(signedDir))
     }.toImmutableList()
 
-    /**
-     * Get a step that has already been successfully executed.
-     * This is used to retrieve previously executed dependency steps from a later step.
-     */
     inline fun <reified T : Step> getCompletedStep(): T {
         val step = steps.asSequence()
             .filterIsInstance<T>()
@@ -118,12 +87,9 @@ class StepRunner(
         return step
     }
 
-    /**
-     * Run all the [steps] in order
-     */
     suspend fun runAll(): Throwable? {
         for ((index, step) in steps.withIndex()) {
-            if (completed) return null // Failsafe in case runner is incorrectly marked as not completed too early
+            if (completed) return null
 
             currentStep = step
             val error = step.runCatching(this)
@@ -134,8 +100,6 @@ class StepRunner(
                 return error
             }
 
-            // Add delay for human psychology and
-            // better group visibility in UI (the active group can change way too fast)
             val groupEnds = steps.getOrNull(index + 1)?.group != step.group
             if (groupEnds && !preferenceManager.isDeveloper) {
                 val groupMs = steps.filter { it.group == step.group }.sumOf { it.durationMs }
@@ -146,5 +110,4 @@ class StepRunner(
         completed = true
         return null
     }
-
 }

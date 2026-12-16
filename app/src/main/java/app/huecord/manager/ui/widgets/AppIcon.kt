@@ -14,11 +14,7 @@ import app.huecord.manager.R
 import app.huecord.manager.utils.DiscordVersion
 
 @Composable
-fun AppIcon(
-    customIcon: Boolean,
-    releaseChannel: DiscordVersion.Type?,
-    modifier: Modifier = Modifier
-) {
+fun AppIcon(customIcon: Boolean, releaseChannel: DiscordVersion.Type?, modifier: Modifier = Modifier) {
     val iconColor = remember(customIcon, releaseChannel) {
         when {
             customIcon -> Color(BuildConfig.MODDED_APP_ICON)
@@ -32,6 +28,6 @@ fun AppIcon(
         contentDescription = null,
         modifier = modifier
             .clip(CircleShape)
-            .background(iconColor)
+            .background(iconColor),
     )
 }

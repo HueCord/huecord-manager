@@ -8,12 +8,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun SettingsHeader(
-    text: String
-) {
+fun SettingsHeader(text: String) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleSmall,
-        modifier = Modifier.padding(18.dp, 24.dp, 18.dp, 10.dp)
+        modifier = Modifier.padding(18.dp, 24.dp, 18.dp, 10.dp),
     )
 }

@@ -14,9 +14,7 @@ import app.huecord.manager.domain.manager.Theme
 import org.koin.androidx.compose.get
 
 @Composable
-fun HueCordManagerTheme(
-    content: @Composable () -> Unit
-) {
+fun HueCordManagerTheme(content: @Composable () -> Unit) {
     val prefs = get<PreferenceManager>()
     val dynamicColor = prefs.monet
     val darkTheme = when (prefs.theme) {
@@ -32,12 +30,13 @@ fun HueCordManagerTheme(
         }
 
         darkTheme -> darkColorScheme()
+
         else -> lightColorScheme()
     }
 
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,
-        content = content
+        content = content,
     )
 }

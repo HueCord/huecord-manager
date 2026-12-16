@@ -47,28 +47,27 @@ import app.huecord.manager.utils.thenIf
 import kotlinx.coroutines.launch
 
 @Composable
-@SuppressLint("NewApi") // Dynamic color option shouldn't ever be enabled on unsupported apis anyways
+@SuppressLint("NewApi")
 @OptIn(ExperimentalFoundationApi::class)
-fun ThemePicker(
-    prefs: PreferenceManager
-) {
+fun ThemePicker(prefs: PreferenceManager) {
     val context = LocalContext.current
     val pagerState = rememberPagerState(prefs.theme.ordinal) {
         Theme.entries.size
     }
     val scope = rememberCoroutineScope()
 
-    val lightScheme = remember(prefs.monet) { if(prefs.monet) dynamicLightColorScheme(context) else lightColorScheme() }
-    val darkScheme = remember(prefs.monet) { if(prefs.monet) dynamicDarkColorScheme(context) else darkColorScheme() }
-    val systemTheme = if(isSystemInDarkTheme()) darkScheme else lightScheme
+    val lightScheme =
+        remember(prefs.monet) { if (prefs.monet) dynamicLightColorScheme(context) else lightColorScheme() }
+    val darkScheme = remember(prefs.monet) { if (prefs.monet) dynamicDarkColorScheme(context) else darkColorScheme() }
+    val systemTheme = if (isSystemInDarkTheme()) darkScheme else lightScheme
 
     Column(
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Box {
             HorizontalPager(
                 state = pagerState,
-                contentPadding = PaddingValues(16.dp)
+                contentPadding = PaddingValues(16.dp),
             ) { page ->
                 val (colors, theme) = when (page) {
                     0 -> systemTheme to Theme.SYSTEM
@@ -79,7 +78,7 @@ fun ThemePicker(
 
                 Box(
                     contentAlignment = Alignment.Center,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -90,52 +89,52 @@ fun ThemePicker(
                                 background(MaterialTheme.colorScheme.tertiaryContainer)
                             }
                             .clickable { prefs.theme = theme }
-                            .padding(16.dp)
+                            .padding(16.dp),
                     ) {
                         ThemePreview(
                             colorScheme = colors,
-                            modifier = Modifier.contentDescription(theme.labelRes, merge = true)
+                            modifier = Modifier.contentDescription(theme.labelRes, merge = true),
                         )
 
                         Text(
                             text = stringResource(theme.labelRes),
                             style = MaterialTheme.typography.labelLarge,
-                            fontSize = 16.sp
+                            fontSize = 16.sp,
                         )
                     }
                 }
             }
 
-            if (pagerState.currentPage > 0) { // Not first page
+            if (pagerState.currentPage > 0) {
                 IconButton(
                     onClick = {
                         scope.launch {
                             pagerState.animateScrollToPage(pagerState.currentPage - 1)
                         }
                     },
-                    modifier = Modifier.align(Alignment.CenterStart)
+                    modifier = Modifier.align(Alignment.CenterStart),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.NavigateBefore,
                         contentDescription = stringResource(R.string.action_previous_theme),
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(34.dp),
                     )
                 }
             }
 
-            if (pagerState.currentPage < 2) { // Not last page
+            if (pagerState.currentPage < 2) {
                 IconButton(
                     onClick = {
                         scope.launch {
                             pagerState.animateScrollToPage(pagerState.currentPage + 1)
                         }
                     },
-                    modifier = Modifier.align(Alignment.CenterEnd)
+                    modifier = Modifier.align(Alignment.CenterEnd),
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.NavigateNext,
                         contentDescription = stringResource(R.string.action_next_theme),
-                        modifier = Modifier.size(34.dp)
+                        modifier = Modifier.size(34.dp),
                     )
                 }
             }
@@ -147,14 +146,14 @@ fun ThemePicker(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(80.dp)
-                .selectableGroup()
+                .selectableGroup(),
         ) {
             ThemePickerOption(
                 theme = Theme.SYSTEM,
                 colors = systemTheme,
                 page = 0,
                 pagerState = pagerState,
-                prefs = prefs
+                prefs = prefs,
             )
 
             ThemePickerOption(
@@ -162,7 +161,7 @@ fun ThemePicker(
                 colors = lightScheme,
                 page = 1,
                 pagerState = pagerState,
-                prefs = prefs
+                prefs = prefs,
             )
 
             ThemePickerOption(
@@ -170,7 +169,7 @@ fun ThemePicker(
                 colors = darkScheme,
                 page = 2,
                 pagerState = pagerState,
-                prefs = prefs
+                prefs = prefs,
             )
         }
     }

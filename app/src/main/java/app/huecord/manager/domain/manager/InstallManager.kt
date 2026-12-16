@@ -13,10 +13,7 @@ import androidx.compose.runtime.setValue
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.installer.session.InstallService
 
-class InstallManager(
-    private val context: Context,
-    private val prefs: PreferenceManager,
-) {
+class InstallManager(private val context: Context, private val prefs: PreferenceManager) {
 
     var current by mutableStateOf<PackageInfo?>(null)
 
@@ -31,15 +28,15 @@ class InstallManager(
                     context.packageManager.getPackageInfo(
                         prefs.packageName.ifBlank { BuildConfig.MODDED_APP_PACKAGE_NAME },
                         PackageManager.PackageInfoFlags.of(
-                            0L
-                        )
+                            0L,
+                        ),
                     )
                 }
 
                 else -> {
                     context.packageManager.getPackageInfo(
                         prefs.packageName.ifBlank { BuildConfig.MODDED_APP_PACKAGE_NAME },
-                        0
+                        0,
                     )
                 }
             }
@@ -63,7 +60,7 @@ class InstallManager(
 
             context.packageManager.packageInstaller.uninstall(
                 it.packageName,
-                contentIntent.intentSender
+                contentIntent.intentSender,
             )
         }
     }

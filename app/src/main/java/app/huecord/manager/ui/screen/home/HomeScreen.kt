@@ -72,8 +72,6 @@ class HomeScreen : Screen {
 
         val targetVersion = viewModel.bundleManager.discordVersion
 
-        // == Dialogs == //
-
         StoragePermissionsDialog()
         BatteryOptimizationDialog()
 
@@ -91,11 +89,9 @@ class HomeScreen : Screen {
                 onDismiss = { viewModel.showUpdateDialog = false },
                 onConfirm = {
                     viewModel.downloadAndInstallUpdate { newProgress -> progress = newProgress }
-                }
+                },
             )
         }
-
-        // == Screen == //
 
         Scaffold(
             topBar = { TitleBar() },
@@ -106,32 +102,32 @@ class HomeScreen : Screen {
                 modifier = Modifier
                     .padding(pv)
                     .padding(16.dp)
-                    .fillMaxWidth()
+                    .fillMaxWidth(),
             ) {
                 AppIcon(
                     customIcon = prefs.patchIcon,
                     releaseChannel = targetVersion?.type,
-                    modifier = Modifier.size(60.dp)
+                    modifier = Modifier.size(60.dp),
                 )
 
                 Text(
                     text = prefs.appName,
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
                 )
 
                 Column(
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     AnimatedVisibility(visible = currentVersion != null) {
                         Text(
                             text = stringResource(
                                 R.string.version_current,
-                                currentVersion.toString()
+                                currentVersion.toString(),
                             ),
                             style = MaterialTheme.typography.labelLarge,
                             color = LocalContentColor.current.copy(alpha = 0.5f),
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
                         )
                     }
 
@@ -140,7 +136,7 @@ class HomeScreen : Screen {
                             text = stringResource(R.string.version_target, targetVersion.toString()),
                             style = MaterialTheme.typography.labelLarge,
                             color = LocalContentColor.current.copy(alpha = 0.5f),
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
                         )
                     }
 
@@ -150,7 +146,7 @@ class HomeScreen : Screen {
                             text = problem.orEmpty(),
                             style = MaterialTheme.typography.labelLarge,
                             color = MaterialTheme.colorScheme.error,
-                            textAlign = TextAlign.Center
+                            textAlign = TextAlign.Center,
                         )
                     }
                 }
@@ -159,8 +155,10 @@ class HomeScreen : Screen {
                     onClick = {
                         navigator.navigate(InstallerScreen(targetVersion!!))
                     },
-                    enabled = targetVersion != null && (prefs.allowDowngrade || targetVersion >= (currentVersion ?: Constants.DUMMY_VERSION)),
-                    modifier = Modifier.fillMaxWidth()
+                    enabled =
+                    targetVersion != null &&
+                        (prefs.allowDowngrade || targetVersion >= (currentVersion ?: Constants.DUMMY_VERSION)),
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
                     val label = when {
                         targetVersion == null && viewModel.bundleManager.problem != null -> R.string.msg_patches_unavailable
@@ -177,39 +175,39 @@ class HomeScreen : Screen {
                         maxLines = 1,
                         modifier = Modifier
                             .basicMarquee()
-                            .fillMaxWidth()
+                            .fillMaxWidth(),
                     )
                 }
 
                 AnimatedVisibility(visible = viewModel.installManager.current != null) {
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(2.dp),
-                        modifier = Modifier.clip(RoundedCornerShape(16.dp))
+                        modifier = Modifier.clip(RoundedCornerShape(16.dp)),
                     ) {
                         SegmentedButton(
                             icon = Icons.Filled.OpenInNew,
                             text = stringResource(R.string.action_launch),
-                            onClick = { viewModel.launchMod() }
+                            onClick = { viewModel.launchMod() },
                         )
                         SegmentedButton(
                             icon = Icons.Filled.Info,
                             text = stringResource(R.string.action_info),
-                            onClick = { viewModel.launchModInfo() }
+                            onClick = { viewModel.launchModInfo() },
                         )
                         SegmentedButton(
                             icon = Icons.Filled.Delete,
                             text = stringResource(R.string.action_uninstall),
-                            onClick = { viewModel.uninstallMod() }
+                            onClick = { viewModel.uninstallMod() },
                         )
                     }
                 }
 
                 ElevatedCard(
                     modifier = Modifier
-                        .fillMaxSize()
+                        .fillMaxSize(),
                 ) {
                     CommitList(
-                        commits = viewModel.commits.collectAsLazyPagingItems()
+                        commits = viewModel.commits.collectAsLazyPagingItems(),
                     )
                 }
             }
@@ -221,7 +219,7 @@ class HomeScreen : Screen {
     private fun TitleBar() {
         TopAppBar(
             title = { Text(stringResource(R.string.title_home)) },
-            actions = { Actions() }
+            actions = { Actions() },
         )
     }
 
@@ -232,9 +230,8 @@ class HomeScreen : Screen {
         IconButton(onClick = { navigator.navigate(SettingsScreen()) }) {
             Icon(
                 imageVector = Icons.Outlined.Settings,
-                contentDescription = stringResource(R.string.action_open_about)
+                contentDescription = stringResource(R.string.action_open_about),
             )
         }
     }
-
 }

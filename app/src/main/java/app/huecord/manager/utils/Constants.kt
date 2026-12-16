@@ -19,15 +19,10 @@ object Intents {
     object Extras {
         const val VERSION = "${BuildConfig.APPLICATION_ID}.intents.extras.VERSION"
     }
-
 }
 
 object Channels {
     const val UPDATE = "${BuildConfig.APPLICATION_ID}.notifications.UPDATE"
 }
 
-data class TeamMember(
-    val name: String,
-    val role: String,
-    val username: String = name
-)
+data class TeamMember(val name: String, val role: String, val username: String = name)

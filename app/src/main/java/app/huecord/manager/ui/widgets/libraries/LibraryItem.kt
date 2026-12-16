@@ -26,17 +26,15 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.mikepenz.aboutlibraries.entity.Library
-import com.mikepenz.aboutlibraries.util.author
 import app.huecord.manager.R
 import app.huecord.manager.ui.components.Label
 import app.huecord.manager.utils.contentDescription
+import com.mikepenz.aboutlibraries.entity.Library
+import com.mikepenz.aboutlibraries.util.author
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class, ExperimentalFoundationApi::class)
-fun LibraryItem(
-    library: Library
-) {
+fun LibraryItem(library: Library) {
     val linkHandler = LocalUriHandler.current
     var licenseSheetOpened by remember {
         mutableStateOf(false)
@@ -48,7 +46,7 @@ fun LibraryItem(
             libraryName = library.name,
             onDismiss = {
                 licenseSheetOpened = false
-            }
+            },
         )
     }
 
@@ -57,16 +55,16 @@ fun LibraryItem(
         modifier = Modifier
             .combinedClickable(
                 onClick = { licenseSheetOpened = true },
-                onLongClick = { library.website?.let { linkHandler.openUri(it) } }
+                onLongClick = { library.website?.let { linkHandler.openUri(it) } },
             )
             .fillMaxWidth()
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         Text(
             text = library.name,
             style = MaterialTheme.typography.bodyMedium,
             fontSize = 15.sp,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Bold,
         )
 
         if (!library.description.isNullOrBlank()) {
@@ -74,14 +72,14 @@ fun LibraryItem(
                 text = library.description!!,
                 style = MaterialTheme.typography.bodyMedium,
                 fontSize = 15.sp,
-                color = LocalContentColor.current.copy(alpha = 0.7f)
+                color = LocalContentColor.current.copy(alpha = 0.7f),
             )
         }
 
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
-            modifier = Modifier.padding(top = 4.dp)
+            modifier = Modifier.padding(top = 4.dp),
         ) {
             val labelColor = MaterialTheme.colorScheme.surfaceColorAtElevation(3.dp)
 
@@ -91,7 +89,7 @@ fun LibraryItem(
                     icon = Icons.Outlined.Info,
                     textColor = MaterialTheme.colorScheme.onSurface,
                     borderColor = labelColor,
-                    fillColor = labelColor
+                    fillColor = labelColor,
                 )
             }
 
@@ -105,8 +103,8 @@ fun LibraryItem(
                     modifier = Modifier.contentDescription(
                         R.string.cd_library_author,
                         library.author,
-                        merge = true
-                    )
+                        merge = true,
+                    ),
                 )
             }
 
@@ -120,8 +118,8 @@ fun LibraryItem(
                     modifier = Modifier.contentDescription(
                         R.string.cd_library_license,
                         license.name,
-                        merge = true
-                    )
+                        merge = true,
+                    ),
                 )
             }
         }

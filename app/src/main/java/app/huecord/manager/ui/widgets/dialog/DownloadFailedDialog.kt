@@ -9,10 +9,7 @@ import androidx.compose.ui.res.stringResource
 import app.huecord.manager.R
 
 @Composable
-fun DownloadFailedDialog(
-    onTryAgainClick: () -> Unit,
-    onDismiss: () -> Unit
-) {
+fun DownloadFailedDialog(onTryAgainClick: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
         text = {
@@ -30,6 +27,6 @@ fun DownloadFailedDialog(
         },
         title = {
             Text(stringResource(R.string.title_dl_failed))
-        }
+        },
     )
 }

@@ -19,16 +19,14 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImage
 import app.huecord.manager.network.dto.Commit
+import coil.compose.AsyncImage
 import kotlinx.datetime.toJavaInstant
 import java.text.SimpleDateFormat
 import java.util.Date
 
 @Composable
-fun Commit(
-    commit: Commit
-) {
+fun Commit(commit: Commit) {
     val uriHandler = LocalUriHandler.current
 
     Column(
@@ -36,40 +34,40 @@ fun Commit(
         modifier = Modifier
             .fillMaxWidth()
             .clickable { uriHandler.openUri(commit.url) }
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
+                verticalAlignment = Alignment.CenterVertically,
             ) {
                 AsyncImage(
                     model = commit.author?.avatar ?: "https://github.com/ghost.png",
                     contentDescription = commit.author?.username ?: "ghost",
                     modifier = Modifier
                         .size(20.dp)
-                        .clip(CircleShape)
+                        .clip(CircleShape),
                 )
 
                 Text(
                     text = commit.author?.username ?: "ghost",
-                    style = MaterialTheme.typography.labelMedium
+                    style = MaterialTheme.typography.labelMedium,
                 )
             }
 
             Text(
                 "•",
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
             )
 
             Text(
                 text = commit.sha.substring(0, 7),
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.primary,
-                fontFamily = FontFamily.Monospace
+                fontFamily = FontFamily.Monospace,
             )
 
             Text(
@@ -79,13 +77,13 @@ fun Commit(
                 style = MaterialTheme.typography.labelMedium,
                 color = LocalContentColor.current.copy(alpha = 0.5f),
                 textAlign = TextAlign.End,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
         }
 
         Text(
             text = commit.info.message.split("\n").first(),
-            style = MaterialTheme.typography.labelLarge
+            style = MaterialTheme.typography.labelLarge,
         )
     }
 }

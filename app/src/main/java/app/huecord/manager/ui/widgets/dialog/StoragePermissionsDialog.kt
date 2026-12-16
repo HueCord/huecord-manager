@@ -13,9 +13,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.net.toUri
-import com.google.accompanist.permissions.*
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.R
+import com.google.accompanist.permissions.*
 
 @Composable
 fun StoragePermissionsDialog() {
@@ -47,7 +47,7 @@ private fun ManageStorageDialog() {
                         Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION)
                             .setData("package:${BuildConfig.APPLICATION_ID}".toUri())
                             .let { launcher.launch(it) }
-                    }
+                    },
                 ) {
                     Text(stringResource(R.string.action_open_settings))
                 }
@@ -56,8 +56,8 @@ private fun ManageStorageDialog() {
             text = { Text(stringResource(R.string.msg_permission_grant)) },
             properties = DialogProperties(
                 dismissOnBackPress = false,
-                dismissOnClickOutside = false
-            )
+                dismissOnClickOutside = false,
+            ),
         )
     }
 }
@@ -79,8 +79,8 @@ private fun ExternalStorageDialog() {
             text = { Text(stringResource(R.string.msg_permission_grant)) },
             properties = DialogProperties(
                 dismissOnBackPress = false,
-                dismissOnClickOutside = false
-            )
+                dismissOnClickOutside = false,
+            ),
         )
     }
 }

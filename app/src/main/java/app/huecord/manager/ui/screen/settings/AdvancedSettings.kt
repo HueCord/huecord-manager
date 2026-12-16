@@ -20,10 +20,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.koin.getScreenModel
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.Mirror
 import app.huecord.manager.domain.manager.PreferenceManager
@@ -32,9 +28,13 @@ import app.huecord.manager.ui.components.settings.SettingsItemChoice
 import app.huecord.manager.ui.components.settings.SettingsSwitch
 import app.huecord.manager.ui.viewmodel.settings.AdvancedSettingsViewModel
 import app.huecord.manager.utils.DimenUtils
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.koin.getScreenModel
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import org.koin.androidx.compose.get
 
-class AdvancedSettings: Screen {
+class AdvancedSettings : Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
@@ -47,13 +47,13 @@ class AdvancedSettings: Screen {
         Scaffold(
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { pv ->
             Column(
                 modifier = Modifier
                     .padding(pv)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = DimenUtils.navBarPadding)
+                    .padding(bottom = DimenUtils.navBarPadding),
             ) {
                 SettingsItemChoice(
                     label = stringResource(R.string.settings_check_updates),
@@ -64,7 +64,7 @@ class AdvancedSettings: Screen {
                     onPrefChange = {
                         prefs.updateDuration = it
                         viewModel.updateCheckerDuration(it)
-                    }
+                    },
                 )
 
                 SettingsItemChoice(
@@ -75,7 +75,7 @@ class AdvancedSettings: Screen {
                     },
                     onPrefChange = {
                         prefs.mirror = it
-                    }
+                    },
                 )
 
                 SettingsItemChoice(
@@ -93,14 +93,14 @@ class AdvancedSettings: Screen {
                     pref = prefs.autoClearCache,
                     onPrefChange = {
                         prefs.autoClearCache = it
-                    }
+                    },
                 )
 
                 SettingsButton(
                     label = stringResource(R.string.action_clear_cache),
                     onClick = {
                         viewModel.clearCache()
-                    }
+                    },
                 )
             }
         }
@@ -108,9 +108,7 @@ class AdvancedSettings: Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
-    fun TitleBar(
-        scrollBehavior: TopAppBarScrollBehavior
-    ) {
+    fun TitleBar(scrollBehavior: TopAppBarScrollBehavior) {
         val navigator = LocalNavigator.currentOrThrow
 
         LargeTopAppBar(
@@ -121,12 +119,11 @@ class AdvancedSettings: Screen {
                 IconButton(onClick = { navigator.pop() }) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back)
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
             },
-            scrollBehavior = scrollBehavior
+            scrollBehavior = scrollBehavior,
         )
     }
-
 }

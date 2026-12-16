@@ -26,13 +26,12 @@ inline fun <reified E : Enum<E>> SettingsChoiceDialog(
     crossinline description: @Composable () -> Unit = {},
     noinline onChoice: (E) -> Unit = {},
 ) {
-
     var choice by remember { mutableStateOf(default) }
 
     AnimatedVisibility(
         visible = visible,
         enter = slideInVertically(),
-        exit = slideOutVertically()
+        exit = slideOutVertically(),
     ) {
         AlertDialog(
             onDismissRequest = { onRequestClose() },
@@ -42,15 +41,14 @@ inline fun <reified E : Enum<E>> SettingsChoiceDialog(
                 EnumRadioController(
                     default,
                     excludedOptions,
-                    labelFactory
+                    labelFactory,
                 ) { choice = it }
             },
             confirmButton = {
                 FilledTonalButton(onClick = { onChoice(choice) }) {
                     Text(text = stringResource(id = R.string.action_confirm))
                 }
-            }
+            },
         )
     }
-
 }

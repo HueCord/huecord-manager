@@ -23,17 +23,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.ui.components.settings.SettingsSwitch
 import app.huecord.manager.ui.widgets.settings.ThemePicker
 import app.huecord.manager.utils.DimenUtils
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import org.koin.androidx.compose.get
 
-class AppearanceSettings: Screen {
+class AppearanceSettings : Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
@@ -44,13 +44,13 @@ class AppearanceSettings: Screen {
         Scaffold(
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { pv ->
             Column(
                 modifier = Modifier
                     .padding(pv)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = DimenUtils.navBarPadding)
+                    .padding(bottom = DimenUtils.navBarPadding),
             ) {
                 ThemePicker(prefs = prefs)
 
@@ -63,7 +63,7 @@ class AppearanceSettings: Screen {
                     onPrefChange = {
                         prefs.monet = it
                     },
-                    disabled = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                    disabled = Build.VERSION.SDK_INT < Build.VERSION_CODES.S,
                 )
             }
         }
@@ -71,9 +71,7 @@ class AppearanceSettings: Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
-    fun TitleBar(
-        scrollBehavior: TopAppBarScrollBehavior
-    ) {
+    fun TitleBar(scrollBehavior: TopAppBarScrollBehavior) {
         val navigator = LocalNavigator.currentOrThrow
 
         LargeTopAppBar(
@@ -84,12 +82,11 @@ class AppearanceSettings: Screen {
                 IconButton(onClick = { navigator.pop() }) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back)
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
             },
-            scrollBehavior = scrollBehavior
+            scrollBehavior = scrollBehavior,
         )
     }
-
 }

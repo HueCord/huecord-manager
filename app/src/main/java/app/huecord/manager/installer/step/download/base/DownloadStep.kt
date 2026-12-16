@@ -21,11 +21,6 @@ import org.koin.core.component.inject
 import java.io.File
 import kotlin.math.roundToInt
 
-/**
- * Specialized step used to download a file
- *
- * Files are downloaded to [destination] then copied to [workingCopy] for safe patching
- */
 @Stable
 abstract class DownloadStep : Step() {
 
@@ -34,24 +29,12 @@ abstract class DownloadStep : Step() {
     private val downloadManager: DownloadManager by inject()
     private val context: Context by inject()
 
-    /**
-     * Url of the desired file to download
-     */
     open val downloadFullUrl: String? = null
 
-    /**
-     * Mirror url path of the desired file to download
-     */
     open val downloadMirrorUrlPath: String? = null
 
-    /**
-     * Where to download the file to
-     */
     abstract val destination: File
 
-    /**
-     * Where the downloaded file should be copied to so that it can be used for patching
-     */
     abstract val workingCopy: File
 
     override val group: StepGroup = StepGroup.DL
@@ -98,15 +81,14 @@ abstract class DownloadStep : Step() {
         }
     }
 
-    /**
-     * Verifies that a file was properly downloaded
-     */
     open suspend fun verify() {
-        if (!destination.exists())
+        if (!destination.exists()) {
             error("Downloaded file is missing: ${destination.absolutePath}")
+        }
 
-        if (destination.length() <= 0)
+        if (destination.length() <= 0) {
             error("Downloaded file is empty: ${destination.absolutePath}")
+        }
     }
 
     override suspend fun run(runner: StepRunner) {
@@ -139,12 +121,11 @@ abstract class DownloadStep : Step() {
 
         var successfulDownload = download(downloadUrl!!, destination, runner)
 
-        // If the current mirror fails, try other mirrors
         if (!successfulDownload && downloadMirrorUrlPath != null) {
             for (mirror in Mirror.entries - preferenceManager.mirror) {
                 downloadUrl = mirror.baseUrl + downloadMirrorUrlPath
                 runner.logger.i("Trying mirror: ${mirror.name}")
-        
+
                 if (download(downloadUrl, destination, runner)) {
                     preferenceManager.mirror = mirror
                     successfulDownload = true

@@ -39,15 +39,15 @@ fun Context.showToast(@StringRes res: Int, vararg params: Any, short: Boolean = 
     Toast.makeText(
         this,
         getString(res, *params),
-        if (short) Toast.LENGTH_SHORT else Toast.LENGTH_LONG
+        if (short) Toast.LENGTH_SHORT else Toast.LENGTH_LONG,
     ).show()
 }
 
-/**
- * Remembers an activity result launcher used to save files to a user-specified location
- */
 @Composable
-fun rememberFileSaveLauncher(content: String, mimeType: String = "text/plain"): ManagedActivityResultLauncher<String, Uri?> {
+fun rememberFileSaveLauncher(
+    content: String,
+    mimeType: String = "text/plain",
+): ManagedActivityResultLauncher<String, Uri?> {
     val context = LocalContext.current
     return rememberLauncherForActivityResult(contract = ActivityResultContracts.CreateDocument(mimeType)) { uri ->
         uri?.let {
@@ -66,7 +66,7 @@ fun Context.getBitmap(@DrawableRes icon: Int, size: Int): Bitmap {
 
     val bitmap = AppCompatResources.getDrawable(this, icon)!!.toBitmap(
         height = sizePx,
-        width = sizePx
+        width = sizePx,
     )
 
     cachedBitmaps[icon] = mutableMapOf()
@@ -77,7 +77,6 @@ fun Context.getBitmap(@DrawableRes icon: Int, size: Int): Bitmap {
     return bitmap
 }
 
-// Thanks to https://gist.github.com/Muyangmin/e8ec1002c930d8df3df46b306d03315d
 fun getSystemProp(prop: String): String? {
     val line: String
     var input = null as BufferedReader?
@@ -103,11 +102,11 @@ fun getSystemProp(prop: String): String? {
 val isMiui: Boolean
     get() = getSystemProp("ro.miui.ui.version.name")?.isNotEmpty() ?: false
 
-
 inline fun <E> ObjectList<E>.find(block: (E) -> Boolean): E? {
     forEach { value ->
-        if (block(value))
+        if (block(value)) {
             return value
+        }
     }
 
     return null

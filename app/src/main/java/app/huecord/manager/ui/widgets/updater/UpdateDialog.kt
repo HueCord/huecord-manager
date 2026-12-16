@@ -27,12 +27,12 @@ fun UpdateDialog(
     isUpdating: Boolean,
     progress: Float?,
     onDismiss: () -> Unit,
-    onConfirm: () -> Unit
+    onConfirm: () -> Unit,
 ) {
     AlertDialog(
         properties = DialogProperties(
             dismissOnBackPress = true,
-            dismissOnClickOutside = true
+            dismissOnClickOutside = true,
         ),
         onDismissRequest = {
             onDismiss()
@@ -40,12 +40,12 @@ fun UpdateDialog(
         confirmButton = {
             FilledTonalButton(
                 onClick = onConfirm,
-                enabled = !isUpdating
+                enabled = !isUpdating,
             ) {
                 Box {
                     Text(
                         text = stringResource(R.string.action_start_update),
-                        color = if (isUpdating) Color.Transparent else LocalContentColor.current
+                        color = if (isUpdating) Color.Transparent else LocalContentColor.current,
                     )
                     if (isUpdating) {
                         if (progress != null) {
@@ -54,19 +54,18 @@ fun UpdateDialog(
                                 modifier = Modifier
                                     .size(24.dp)
                                     .align(Alignment.Center),
-                                strokeWidth = 3.dp
+                                strokeWidth = 3.dp,
                             )
                         } else {
                             CircularProgressIndicator(
                                 modifier = Modifier
                                     .size(24.dp)
                                     .align(Alignment.Center),
-                                strokeWidth = 3.dp
+                                strokeWidth = 3.dp,
                             )
                         }
                     }
                 }
-
             }
         },
         title = {
@@ -75,14 +74,14 @@ fun UpdateDialog(
         text = {
             Text(
                 text = stringResource(R.string.update_description, release.versionName),
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         },
         icon = {
             Icon(
                 imageVector = Icons.Filled.SystemUpdate,
-                contentDescription = null
+                contentDescription = null,
             )
-        }
+        },
     )
 }

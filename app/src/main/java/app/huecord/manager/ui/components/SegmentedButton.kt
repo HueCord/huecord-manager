@@ -21,12 +21,7 @@ import androidx.compose.ui.unit.dp
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun RowScope.SegmentedButton(
-    icon: Any,
-    iconDescription: String? = null,
-    text: String,
-    onClick: () -> Unit
-) {
+fun RowScope.SegmentedButton(icon: Any, iconDescription: String? = null, text: String, onClick: () -> Unit) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
@@ -34,14 +29,14 @@ fun RowScope.SegmentedButton(
             .clickable(onClick = onClick)
             .background(MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp))
             .weight(1f)
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         when (icon) {
             is ImageVector -> {
                 Icon(
                     imageVector = icon,
                     contentDescription = iconDescription,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
 
@@ -49,7 +44,7 @@ fun RowScope.SegmentedButton(
                 Icon(
                     painter = icon,
                     contentDescription = iconDescription,
-                    tint = MaterialTheme.colorScheme.primary
+                    tint = MaterialTheme.colorScheme.primary,
                 )
             }
         }
@@ -59,7 +54,7 @@ fun RowScope.SegmentedButton(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
-            modifier = Modifier.basicMarquee()
+            modifier = Modifier.basicMarquee(),
         )
     }
 }

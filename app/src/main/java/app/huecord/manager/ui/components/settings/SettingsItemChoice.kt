@@ -41,7 +41,7 @@ inline fun <reified E : Enum<E>> SettingsItemChoice(
             onChoice = {
                 opened.value = false
                 onPrefChange(it)
-            }
+            },
         )
         FilledTonalButton(onClick = { opened.value = true }, enabled = !disabled) {
             Text(choiceLabel)

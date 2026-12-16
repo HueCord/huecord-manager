@@ -25,12 +25,7 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 
 @Composable
-fun UserEntry(
-    name: String,
-    roles: String,
-    username: String = name,
-    isLarge: Boolean = false
-) {
+fun UserEntry(name: String, roles: String, username: String = name, isLarge: Boolean = false) {
     val uriHandler = LocalUriHandler.current
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -39,9 +34,9 @@ fun UserEntry(
             .clickable(
                 onClick = { uriHandler.openUri("https://github.com/$username") },
                 indication = ripple(bounded = false, radius = 90.dp),
-                interactionSource = remember { MutableInteractionSource() }
+                interactionSource = remember { MutableInteractionSource() },
             )
-            .widthIn(min = 100.dp)
+            .widthIn(min = 100.dp),
     ) {
         AsyncImage(
             modifier = Modifier
@@ -49,25 +44,25 @@ fun UserEntry(
                 .clip(CircleShape)
                 .background(MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp)),
             model = "https://github.com/$username.png",
-            contentDescription = username
+            contentDescription = username,
         )
 
         Column(
-            horizontalAlignment = Alignment.CenterHorizontally
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
                 text = name,
                 style = MaterialTheme.typography.titleMedium.copy(
-                    fontSize = 18.sp
-                )
+                    fontSize = 18.sp,
+                ),
             )
 
             Text(
                 text = roles,
                 style = MaterialTheme.typography.titleSmall.copy(
-                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                 ),
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
             )
         }
     }

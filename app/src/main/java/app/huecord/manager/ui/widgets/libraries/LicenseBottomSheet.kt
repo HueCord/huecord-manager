@@ -21,38 +21,34 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import com.mikepenz.aboutlibraries.entity.License
 import app.huecord.manager.utils.DimenUtils
+import com.mikepenz.aboutlibraries.entity.License
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun LicenseBottomSheet(
-    license: License,
-    libraryName: String,
-    onDismiss: () -> Unit
-) {
+fun LicenseBottomSheet(license: License, libraryName: String, onDismiss: () -> Unit) {
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        contentWindowInsets = { WindowInsets(0, 0, 0, 0) }
+        contentWindowInsets = { WindowInsets(0, 0, 0, 0) },
     ) {
         Column(
             verticalArrangement = Arrangement.spacedBy(12.dp),
             modifier = Modifier
                 .padding(16.dp)
-                .padding(bottom = DimenUtils.navBarPadding)
+                .padding(bottom = DimenUtils.navBarPadding),
         ) {
             Text(
                 text = license.name,
                 style = MaterialTheme.typography.headlineMedium,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Text(
                 text = libraryName,
                 style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Spacer(Modifier)
@@ -67,7 +63,7 @@ fun LicenseBottomSheet(
                         .clip(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.colorScheme.secondaryContainer)
                         .verticalScroll(rememberScrollState())
-                        .padding(12.dp)
+                        .padding(12.dp),
                 )
             }
         }

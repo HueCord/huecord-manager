@@ -41,9 +41,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.PreferenceManager
@@ -52,6 +49,9 @@ import app.huecord.manager.ui.widgets.about.LinkItem
 import app.huecord.manager.ui.widgets.about.ListItem
 import app.huecord.manager.ui.widgets.about.UserEntry
 import app.huecord.manager.utils.*
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import org.koin.androidx.compose.get
 
 class AboutScreen : Screen {
@@ -74,32 +74,32 @@ class AboutScreen : Screen {
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             modifier = Modifier
-                .nestedScroll(scrollBehavior.nestedScrollConnection)
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
         ) {
             Column(
                 modifier = Modifier
                     .padding(it)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = DimenUtils.navBarPadding)
+                    .padding(bottom = DimenUtils.navBarPadding),
             ) {
                 Column(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(top = 16.dp, bottom = 20.dp)
+                        .padding(top = 16.dp, bottom = 20.dp),
                 ) {
                     Image(
                         bitmap = bitmap,
                         contentDescription = null,
                         modifier = Modifier
                             .size(60.dp)
-                            .clip(CircleShape)
+                            .clip(CircleShape),
                     )
 
                     Text(
                         stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.titleLarge
+                        style = MaterialTheme.typography.titleLarge,
                     )
 
                     Text(
@@ -107,61 +107,53 @@ class AboutScreen : Screen {
                         style = MaterialTheme.typography.labelLarge,
                         color = LocalContentColor.current.copy(alpha = 0.5f),
                         modifier = Modifier.clickable(
-                            enabled = !prefs.isDeveloper
+                            enabled = !prefs.isDeveloper,
                         ) {
                             tapCount++
                             when (tapCount) {
                                 3 -> ctx.showToast(R.string.msg_seven_left)
+
                                 5 -> ctx.showToast(R.string.msg_five_left)
+
                                 8 -> ctx.showToast(R.string.msg_two_left)
+
                                 10 -> {
                                     ctx.showToast(R.string.msg_unlocked)
                                     prefs.isDeveloper = true
                                 }
                             }
-                        }
+                        },
                     )
 
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.SpaceEvenly,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
                         LinkItem(
                             icon = R.drawable.ic_github,
                             label = R.string.label_github,
-                            link = BuildConfig.ORG_LINK
+                            link = BuildConfig.ORG_LINK,
                         )
 
                         if (hasLink(BuildConfig.INVITE_LINK)) {
                             LinkItem(
                                 icon = R.drawable.ic_discord,
                                 label = R.string.label_discord,
-                                link = BuildConfig.INVITE_LINK
+                                link = BuildConfig.INVITE_LINK,
                             )
                         }
                     }
                 }
 
-//                Row(
-//                    verticalAlignment = Alignment.CenterVertically,
-//                    horizontalArrangement = Arrangement.SpaceEvenly,
-//                    modifier = Modifier
-//                        .fillMaxWidth()
-//                        .padding(top = 16.dp, bottom = 20.dp)
-//                ) {
-//                    UserEntry("oSumAtrIX", "Developer", "osumatrix", isLarge = true)
-//                    UserEntry("Palm", "Lead developer", "palmdevs", isLarge = true)
-//                }
-
                 Text(
                     text = stringResource(R.string.label_team),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(16.dp),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Box(
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     ElevatedCard {
                         Constants.TEAM_MEMBERS.forEachIndexed { i, member ->
@@ -171,13 +163,13 @@ class AboutScreen : Screen {
                                 imageUrl = "https://github.com/${member.username}.png",
                                 onClick = {
                                     uriHandler.openUri("https://github.com/${member.username}")
-                                }
+                                },
                             )
                             if (i != Constants.TEAM_MEMBERS.lastIndex) {
                                 Divider(
                                     thickness = 0.5.dp,
                                     color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                                    modifier = Modifier.padding(horizontal = 16.dp)
+                                    modifier = Modifier.padding(horizontal = 16.dp),
                                 )
                             }
                         }
@@ -188,10 +180,10 @@ class AboutScreen : Screen {
                     text = stringResource(R.string.label_special_thanks),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(16.dp),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Box(
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     ElevatedCard {
                         SPECIAL_THANKS.forEach { member ->
@@ -201,7 +193,7 @@ class AboutScreen : Screen {
                                 imageUrl = "https://github.com/${member.username}.png",
                                 onClick = {
                                     uriHandler.openUri("https://github.com/${member.username}")
-                                }
+                                },
                             )
                         }
                     }
@@ -211,10 +203,10 @@ class AboutScreen : Screen {
                     text = stringResource(R.string.label_based_on),
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(16.dp),
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
                 Box(
-                    modifier = Modifier.padding(horizontal = 16.dp)
+                    modifier = Modifier.padding(horizontal = 16.dp),
                 ) {
                     ElevatedCard {
                         BASED_ON.forEach { project ->
@@ -223,30 +215,21 @@ class AboutScreen : Screen {
                                 subtext = project.license,
                                 onClick = {
                                     uriHandler.openUri(project.url)
-                                }
+                                },
                             )
                         }
                     }
                 }
 
                 Box(
-                    modifier = Modifier.padding(16.dp)
+                    modifier = Modifier.padding(16.dp),
                 ) {
                     ElevatedCard {
                         val navigator = LocalNavigator.currentOrThrow
 
-                        // ListItem(
-                        //     text = stringResource(R.string.label_translate),
-                        //     onClick = { uriHandler.openUri("https://crowdin.com/project/vendetta-manager") }
-                        // )
-//                        Divider(
-//                            thickness = 0.5.dp,
-//                            color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-//                            modifier = Modifier.padding(horizontal = 16.dp)
-//                        )
                         ListItem(
                             text = stringResource(R.string.title_os_libraries),
-                            onClick = { navigator.push(LibrariesScreen()) }
+                            onClick = { navigator.push(LibrariesScreen()) },
                         )
                     }
                 }
@@ -256,9 +239,7 @@ class AboutScreen : Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
-    private fun TitleBar(
-        scrollBehavior: TopAppBarScrollBehavior
-    ) {
+    private fun TitleBar(scrollBehavior: TopAppBarScrollBehavior) {
         val navigator = LocalNavigator.currentOrThrow
 
         TopAppBar(
@@ -268,11 +249,10 @@ class AboutScreen : Screen {
                 IconButton(onClick = { navigator.pop() }) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back)
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
-            }
+            },
         )
     }
-
 }

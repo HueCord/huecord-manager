@@ -24,7 +24,7 @@ fun SettingsTextField(
             label = { Text(label) },
             isError = error,
             singleLine = true,
-            supportingText = if (supportingText != null) { -> Text(supportingText) } else null
+            supportingText = if (supportingText != null) { -> Text(supportingText) } else null,
         )
     }
 }

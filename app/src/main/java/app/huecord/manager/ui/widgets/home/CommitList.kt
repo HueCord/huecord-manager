@@ -25,9 +25,7 @@ import app.huecord.manager.network.dto.Commit
 import app.huecord.manager.utils.itemsIndexed
 
 @Composable
-fun CommitList(
-    commits: LazyPagingItems<Commit>
-) {
+fun CommitList(commits: LazyPagingItems<Commit>) {
     val loading =
         commits.loadState.append is LoadState.Loading || commits.loadState.refresh is LoadState.Loading
     val failed =
@@ -36,7 +34,7 @@ fun CommitList(
     LazyColumn {
         itemsIndexed(
             items = commits,
-            key = { _, commit -> commit.sha }
+            key = { _, commit -> commit.sha },
         ) { i, commit ->
             Column {
                 Commit(commit = commit)
@@ -44,7 +42,7 @@ fun CommitList(
                     Divider(
                         thickness = 0.5.dp,
                         color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
-                        modifier = Modifier.padding(horizontal = 16.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp),
                     )
                 }
             }
@@ -56,11 +54,11 @@ fun CommitList(
                     contentAlignment = Alignment.TopCenter,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(16.dp),
                 ) {
                     CircularProgressIndicator(
                         strokeWidth = 3.dp,
-                        modifier = Modifier.size(30.dp)
+                        modifier = Modifier.size(30.dp),
                     )
                 }
             }
@@ -73,12 +71,12 @@ fun CommitList(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(16.dp)
+                        .padding(16.dp),
                 ) {
                     Text(
                         text = stringResource(R.string.msg_load_fail),
                         style = MaterialTheme.typography.labelLarge,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
                     )
 
                     Button(onClick = { commits.retry() }) {

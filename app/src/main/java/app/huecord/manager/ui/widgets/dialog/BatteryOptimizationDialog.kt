@@ -53,7 +53,7 @@ fun BatteryOptimizationDialog() {
                     onClick = {
                         showDialog = false
                         requestIgnoreBatteryOptimizations(context)
-                    }
+                    },
                 ) {
                     Text(stringResource(R.string.battery_opt_confirm))
                 }
@@ -65,17 +65,13 @@ fun BatteryOptimizationDialog() {
             },
             properties = DialogProperties(
                 dismissOnBackPress = false,
-                dismissOnClickOutside = false
-            )
+                dismissOnClickOutside = false,
+            ),
         )
     }
 }
 
-private fun checkBatteryOptimizations(
-    context: Context,
-    prefs: PreferenceManager,
-    showDialog: () -> Unit
-) {
+private fun checkBatteryOptimizations(context: Context, prefs: PreferenceManager, showDialog: () -> Unit) {
     val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
     if (powerManager.isIgnoringBatteryOptimizations(context.packageName) || prefs.hasAskedForBatteryOpt) {
         return

@@ -5,30 +5,22 @@ import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import app.reseam.sdk.Compatibility
-import app.reseam.sdk.InspectRequest
-import app.reseam.sdk.Problem
-import app.reseam.sdk.Trust
-import app.reseam.sdk.inspect
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.domain.repository.RestRepository
 import app.huecord.manager.network.dto.Release
 import app.huecord.manager.network.utils.dataOrNull
 import app.huecord.manager.utils.DiscordVersion
+import app.reseam.sdk.Compatibility
+import app.reseam.sdk.InspectRequest
+import app.reseam.sdk.Problem
+import app.reseam.sdk.Trust
+import app.reseam.sdk.inspect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
-/**
- * The HueCord patch bundle from the latest HueCord release. Its patches are pinned to one Discord
- * version, which is the version this app installs, and the Xposed module comes from the same
- * release so the two always match.
- *
- * The last bundle that could be used is kept, so installing still works offline or when the latest
- * release can't be used, such as one built for a newer Reseam engine than this app's.
- */
 class BundleManager(
     private val context: Context,
     private val repo: RestRepository,
@@ -39,21 +31,17 @@ class BundleManager(
 
     private val mutex = Mutex()
 
-    /** The bundle [load] read, if it has. */
     var bundle: PatchBundle? = null
         private set
 
     private val file get() = context.filesDir.resolve(BUNDLE_ASSET)
 
-    /** The Discord version the bundle is pinned to, once [load] has read it. */
     var discordVersion by mutableStateOf<DiscordVersion?>(null)
         private set
 
-    /** Why [load] last failed, if it did. */
     var problem by mutableStateOf<String?>(null)
         private set
 
-    /** @param refresh Whether to check for a newer release rather than reuse the bundle already read. */
     suspend fun load(refresh: Boolean = false): PatchBundle = mutex.withLock {
         bundle?.takeUnless { refresh } ?: withContext(Dispatchers.IO) { runCatching { update() } }
             .onSuccess {
@@ -86,7 +74,6 @@ class BundleManager(
         return read(file, prefs.moduleVersion)
     }
 
-    /** Downloads [release]'s bundle and, if it can be used, makes it and its module current. */
     private suspend fun download(release: Release): PatchBundle {
         val url = release.assets.find { it.name == BUNDLE_ASSET }?.browserDownloadUrl
             ?: error("HueCord ${release.tagName} has no patch bundle")
@@ -99,7 +86,6 @@ class BundleManager(
             }
             val bundle = read(download, release.tagName)
             download.copyTo(file, overwrite = true)
-            // The downloaded module is the previous release's. One the user picked is theirs to keep.
             paths.moduleApk.delete()
             prefs.moduleVersion = release.tagName
             return bundle.copy(file = file)
@@ -108,7 +94,6 @@ class BundleManager(
         }
     }
 
-    /** @param release [file]'s release, or null for a custom bundle. */
     private fun read(file: File, release: String?): PatchBundle {
         val name = release?.let { "HueCord $it" } ?: file.name
         val inspection = inspect(
@@ -116,18 +101,23 @@ class BundleManager(
                 splitPaths = emptyList(),
                 bundlePaths = listOf(file.absolutePath),
                 trust = Trust(keys = listOfNotNull(BuildConfig.BUNDLE_PUBLIC_KEY.takeIf { release != null })),
-            )
+            ),
         )
         val metadata = inspection.bundles.single()
         when (val problem = metadata.problem) {
             null -> {}
+
             is Problem.BundleTooOld ->
                 error("$name was built for Reseam ${problem.built}, this Manager runs ${problem.running}")
+
             is Problem.EngineTooOld ->
                 error("$name needs Reseam ${problem.built}, update HueCord Manager")
+
             else -> error("$name's patches can't be read: $problem")
         }
-        check(metadata.trusted || release == null) { "$name's patches are signed by an unknown key ${metadata.publicKey}" }
+        check(metadata.trusted || release == null) {
+            "$name's patches are signed by an unknown key ${metadata.publicKey}"
+        }
 
         val versions = inspection.patches
             .flatMap { (it.spec.compatibility as? Compatibility.Packages)?.packages.orEmpty() }
@@ -151,16 +141,7 @@ class BundleManager(
     }
 }
 
-/**
- * @param signer The key the bundle was signed with, unless [custom].
- * @param release The HueCord release the patch bundle is from to load the Xposed module with. `null` for a custom bundle, which will use the latest release's.
- */
-data class PatchBundle(
-    val file: File,
-    val signer: String,
-    val release: String?,
-    val discordVersion: DiscordVersion,
-) {
+data class PatchBundle(val file: File, val signer: String, val release: String?, val discordVersion: DiscordVersion) {
     val custom get() = release == null
 
     val moduleUrl get() = "https://github.com/${BuildConfig.REPO}/releases/" +

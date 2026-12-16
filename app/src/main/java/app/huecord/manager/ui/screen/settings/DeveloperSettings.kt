@@ -23,9 +23,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.InstallManager
 import app.huecord.manager.domain.manager.PathManager
@@ -34,10 +31,13 @@ import app.huecord.manager.ui.components.settings.SettingsButton
 import app.huecord.manager.ui.components.settings.SettingsSwitch
 import app.huecord.manager.ui.components.settings.SettingsTextField
 import app.huecord.manager.utils.DimenUtils
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import org.koin.androidx.compose.get
 import java.io.File
 
-class DeveloperSettings: Screen {
+class DeveloperSettings : Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
@@ -58,13 +58,13 @@ class DeveloperSettings: Screen {
         Scaffold(
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { pv ->
             Column(
                 modifier = Modifier
                     .padding(pv)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = DimenUtils.navBarPadding)
+                    .padding(bottom = DimenUtils.navBarPadding),
             ) {
                 SettingsTextField(
                     label = stringResource(R.string.settings_package_name),
@@ -72,14 +72,14 @@ class DeveloperSettings: Screen {
                     onPrefChange = {
                         prefs.packageName = it
                         installManager.getInstalled()
-                    }
+                    },
                 )
 
                 SettingsSwitch(
                     label = stringResource(R.string.settings_debuggable),
                     secondaryLabel = stringResource(R.string.settings_debuggable_description),
                     pref = prefs.debuggable,
-                    onPrefChange = { prefs.debuggable = it }
+                    onPrefChange = { prefs.debuggable = it },
                 )
 
                 SettingsTextField(
@@ -89,14 +89,14 @@ class DeveloperSettings: Screen {
                     onPrefChange = {
                         moduleLocation = it
                         prefs.moduleLocation = File(it)
-                    }
+                    },
                 )
 
                 SettingsButton(
                     label = stringResource(R.string.settings_module_location_reset),
                     onClick = {
                         prefs.moduleLocation = paths.moduleApk
-                    }
+                    },
                 )
 
                 SettingsTextField(
@@ -106,14 +106,14 @@ class DeveloperSettings: Screen {
                     onPrefChange = {
                         patchBundleLocation = it
                         prefs.patchBundleLocation = it
-                    }
+                    },
                 )
 
                 SettingsSwitch(
                     label = stringResource(R.string.settings_allow_downgrade),
                     secondaryLabel = stringResource(R.string.settings_allow_downgrade_description),
                     pref = prefs.allowDowngrade,
-                    onPrefChange = { prefs.allowDowngrade = it }
+                    onPrefChange = { prefs.allowDowngrade = it },
                 )
             }
         }
@@ -121,9 +121,7 @@ class DeveloperSettings: Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
-    fun TitleBar(
-        scrollBehavior: TopAppBarScrollBehavior
-    ) {
+    fun TitleBar(scrollBehavior: TopAppBarScrollBehavior) {
         val navigator = LocalNavigator.currentOrThrow
 
         LargeTopAppBar(
@@ -134,12 +132,11 @@ class DeveloperSettings: Screen {
                 IconButton(onClick = { navigator.pop() }) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back)
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
             },
-            scrollBehavior = scrollBehavior
+            scrollBehavior = scrollBehavior,
         )
     }
-
 }

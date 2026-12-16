@@ -29,21 +29,8 @@ import app.huecord.manager.installer.step.StepStatus
 import app.huecord.manager.installer.step.download.base.DownloadStep
 import app.huecord.manager.utils.thenIf
 
-/**
- * Collapsable card containing a group of steps
- *
- * @param name The name of this group
- * @param isCurrent Whether this card is expanded
- * @param steps The steps belonging to this group
- * @param onClick Action taken when the header of the group is clicked
- */
 @Composable
-fun StepGroupCard(
-    name: String,
-    isCurrent: Boolean,
-    steps: List<Step>,
-    onClick: () -> Unit
-) {
+fun StepGroupCard(name: String, isCurrent: Boolean, steps: List<Step>, onClick: () -> Unit) {
     val status = when {
         steps.all { it.status == StepStatus.QUEUED } -> StepStatus.QUEUED
         steps.all { it.status == StepStatus.SUCCESSFUL } -> StepStatus.SUCCESSFUL
@@ -58,7 +45,7 @@ fun StepGroupCard(
             .clip(RoundedCornerShape(16.dp))
             .thenIf(isCurrent) {
                 background(MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp))
-            }
+            },
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -66,7 +53,7 @@ fun StepGroupCard(
             modifier = Modifier
                 .clickable(onClick = onClick)
                 .fillMaxWidth()
-                .padding(16.dp)
+                .padding(16.dp),
         ) {
             StepIcon(status, 24.dp, progress = null)
 
@@ -76,8 +63,8 @@ fun StepGroupCard(
 
             if (status != StepStatus.ONGOING && status != StepStatus.QUEUED) {
                 Text(
-                    text = "%.2fs".format(steps.sumOf { it.durationMs } / 1000f), // Displays the duration rounded to the hundredths place. ex. 10.13s
-                    style = MaterialTheme.typography.labelMedium
+                    text = "%.2fs".format(steps.sumOf { it.durationMs } / 1000f),
+                    style = MaterialTheme.typography.labelMedium,
                 )
             }
 
@@ -88,7 +75,7 @@ fun StepGroupCard(
 
             Icon(
                 imageVector = arrow,
-                contentDescription = stringResource(cd)
+                contentDescription = stringResource(cd),
             )
         }
 
@@ -99,7 +86,7 @@ fun StepGroupCard(
                     .background(MaterialTheme.colorScheme.background.copy(0.6f))
                     .fillMaxWidth()
                     .padding(16.dp)
-                    .padding(start = 4.dp)
+                    .padding(start = 4.dp),
             ) {
                 steps.forEach { step ->
                     StepRow(
@@ -107,7 +94,7 @@ fun StepGroupCard(
                         status = step.status,
                         progress = step.progress,
                         cached = (step as? DownloadStep)?.cached ?: false,
-                        duration = step.durationMs / 1000f
+                        duration = step.durationMs / 1000f,
                     )
                 }
             }

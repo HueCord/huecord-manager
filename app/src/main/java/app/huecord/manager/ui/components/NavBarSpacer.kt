@@ -9,6 +9,6 @@ import app.huecord.manager.utils.DimenUtils
 @Composable
 fun NavBarSpacer() {
     Spacer(
-        modifier = Modifier.height(DimenUtils.navBarPadding)
+        modifier = Modifier.height(DimenUtils.navBarPadding),
     )
 }

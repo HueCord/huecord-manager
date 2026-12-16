@@ -13,22 +13,12 @@ import app.huecord.manager.installer.step.StepGroup
 import app.huecord.manager.installer.step.StepRunner
 import app.huecord.manager.utils.isMiui
 import app.huecord.manager.utils.showToast
-import org.koin.core.component.inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.koin.core.component.inject
 import java.io.File
 
-/**
- * Installs all the modified splits with the users desired [Installer]
- *
- * @see SessionInstaller
- * @see ShizukuInstaller
- *
- * @param apksDir Where all the patched APKs are
- */
-class InstallStep(
-    private val apksDir: File
-): Step() {
+class InstallStep(private val apksDir: File) : Step() {
 
     private val preferences: PreferenceManager by inject()
     private val context: Context by inject()
@@ -42,8 +32,9 @@ class InstallStep(
             ?.takeIf { it.isNotEmpty() }
             ?: throw Error("Missing APKs from patching step; failure likely")
 
-        val installMethod = if (preferences.installMethod == InstallMethod.SHIZUKU && !ShizukuPermissions.waitShizukuPermissions()) {
-            // Temporarily use DEFAULT if SHIZUKU permissions are not granted
+        val installMethod = if (preferences.installMethod == InstallMethod.SHIZUKU &&
+            !ShizukuPermissions.waitShizukuPermissions()
+        ) {
             withContext(Dispatchers.Main) {
                 context.applicationContext.showToast(R.string.msg_shizuku_denied)
             }
@@ -59,5 +50,4 @@ class InstallStep(
 
         installer.installApks(silent = !isMiui, *files)
     }
-
 }

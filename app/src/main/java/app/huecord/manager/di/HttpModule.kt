@@ -33,5 +33,4 @@ val httpModule = module {
     singleOf(::provideHttpClient)
     singleOf(::HttpService)
     singleOf(::RestService)
-
 }

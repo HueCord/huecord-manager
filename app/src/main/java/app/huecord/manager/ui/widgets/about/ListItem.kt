@@ -19,23 +19,17 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 
 @Composable
-fun ListItem(
-    text: String,
-    subtext: String? = null,
-    imageUrl: String? = null,
-    onClick: (() -> Unit)? = null
-) {
-
+fun ListItem(text: String, subtext: String? = null, imageUrl: String? = null, onClick: (() -> Unit)? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         modifier = Modifier
             .clickable(
                 enabled = onClick != null,
-                onClick = onClick ?: { }
+                onClick = onClick ?: { },
             )
             .padding(16.dp)
-            .fillMaxWidth()
+            .fillMaxWidth(),
     ) {
         imageUrl?.let {
             AsyncImage(
@@ -43,22 +37,22 @@ fun ListItem(
                 contentDescription = null,
                 modifier = Modifier
                     .size(35.dp)
-                    .clip(CircleShape)
+                    .clip(CircleShape),
             )
         }
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             Text(
                 text = text,
-                style = MaterialTheme.typography.bodyLarge
+                style = MaterialTheme.typography.bodyLarge,
             )
             subtext?.let {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.labelMedium,
-                    color = LocalContentColor.current.copy(alpha = 0.5f)
+                    color = LocalContentColor.current.copy(alpha = 0.5f),
                 )
             }
         }

@@ -27,16 +27,6 @@ import app.huecord.manager.R
 import app.huecord.manager.installer.util.LogEntry
 import app.huecord.manager.utils.thenIf
 
-/**
- * UI for a log entry, displays the level and message and can be expanded with a click to show the timestamp
- *
- * @param log The log to display
- * @param alternateBackground Whether or not to use the alternating background
- * @param wrapText Whether or not the message should have line wrapping
- * @param logPadding Force message to contain this many characters, used to make all lines equal in length
- * @param onLongClick Action to take when long clicking, should just copy the log to clipboard
- * @param modifier [Modifier] for this component
- */
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 fun LogLine(
@@ -45,19 +35,27 @@ fun LogLine(
     wrapText: Boolean,
     logPadding: Int,
     onLongClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember {
         mutableStateOf(false)
     }
 
     val levelColor = when (log.level) {
-        LogEntry.Level.DEBUG -> Color(0xFF10AF6F) // Green
-        LogEntry.Level.INFO -> if (MaterialTheme.colorScheme.background.luminance() >= 0.5f) Color.Black else Color.White
+        LogEntry.Level.DEBUG -> Color(0xFF10AF6F)
+
+        LogEntry.Level.INFO -> if (MaterialTheme.colorScheme.background.luminance() >=
+            0.5f
+        ) {
+            Color.Black
+        } else {
+            Color.White
+        }
+
         LogEntry.Level.ERROR -> MaterialTheme.colorScheme.error
     }
 
-    Row (
+    Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .combinedClickable(
@@ -66,32 +64,32 @@ fun LogLine(
                 onClickLabel = stringResource(R.string.action_show_timestamp),
                 onClick = {
                     expanded = !expanded
-                }
+                },
             )
-            .thenIf(alternateBackground) { // Alternate background on each line
+            .thenIf(alternateBackground) {
                 background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.15f))
             }
             .thenIf(log.level == LogEntry.Level.ERROR) {
                 background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.3f))
             }
-            .padding(vertical = 4.5.dp, horizontal = 16.dp)
+            .padding(vertical = 4.5.dp, horizontal = 16.dp),
     ) {
         Text(
             text = "[${log.level.name[0]}]  ",
             color = levelColor.copy(alpha = 0.5f),
             fontSize = 11.sp,
-            fontFamily = FontFamily.Monospace
+            fontFamily = FontFamily.Monospace,
         )
 
         Column(
-            verticalArrangement = Arrangement.spacedBy(3.dp)
+            verticalArrangement = Arrangement.spacedBy(3.dp),
         ) {
             Text(
                 text = log.message.padEnd(logPadding),
                 softWrap = wrapText,
                 fontSize = 13.sp,
                 fontFamily = FontFamily.Monospace,
-                color = LocalContentColor.current.copy(alpha = if (log.level == LogEntry.Level.DEBUG) 0.5f else 0.85f)
+                color = LocalContentColor.current.copy(alpha = if (log.level == LogEntry.Level.DEBUG) 0.5f else 0.85f),
             )
 
             if (expanded) {
@@ -100,7 +98,7 @@ fun LogLine(
                     softWrap = false,
                     fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace,
-                    color = LocalContentColor.current.copy(alpha = 0.5f)
+                    color = LocalContentColor.current.copy(alpha = 0.5f),
                 )
             }
         }

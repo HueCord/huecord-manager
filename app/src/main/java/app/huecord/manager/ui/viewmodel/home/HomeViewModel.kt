@@ -42,7 +42,7 @@ class HomeViewModel(
     val installManager: InstallManager,
     val bundleManager: BundleManager,
     private val downloadManager: DownloadManager,
-    private val paths: PathManager
+    private val paths: PathManager,
 ) : ScreenModel {
 
     var release by mutableStateOf<Release?>(null)
@@ -52,12 +52,11 @@ class HomeViewModel(
     var showUpdateDialog by mutableStateOf(false)
     var isUpdating by mutableStateOf(false)
     val commits = Pager(PagingConfig(pageSize = 30)) { CommitsPagingSource(repo) }.flow.cachedIn(
-        screenModelScope
+        screenModelScope,
     )
 
     init {
         screenModelScope.launch {
-            // A failure is kept in BundleManager.problem for the screen to show.
             if (runCatching { bundleManager.load(refresh = true) }.isSuccess && prefs.autoClearCache) autoClearCache()
         }
         checkForUpdate()
@@ -121,13 +120,14 @@ class HomeViewModel(
                 return@launch
             }
 
-            val installMethod = if (prefs.installMethod == InstallMethod.SHIZUKU && !ShizukuPermissions.waitShizukuPermissions()) {
-                // Temporarily use DEFAULT if SHIZUKU permissions are not granted
-                    context.showToast(R.string.msg_shizuku_denied)
-                    InstallMethod.DEFAULT
-                } else {
-                    prefs.installMethod
-                }
+            val installMethod = if (prefs.installMethod == InstallMethod.SHIZUKU &&
+                !ShizukuPermissions.waitShizukuPermissions()
+            ) {
+                context.showToast(R.string.msg_shizuku_denied)
+                InstallMethod.DEFAULT
+            } else {
+                prefs.installMethod
+            }
 
             val installer: Installer = when (installMethod) {
                 InstallMethod.DEFAULT -> SessionInstaller(context)
@@ -137,5 +137,4 @@ class HomeViewModel(
             installer.installApks(silent = !isMiui, update)
         }
     }
-
 }

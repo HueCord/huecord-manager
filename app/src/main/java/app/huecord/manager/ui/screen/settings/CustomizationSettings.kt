@@ -19,17 +19,17 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.ui.components.settings.SettingsSwitch
 import app.huecord.manager.ui.components.settings.SettingsTextField
 import app.huecord.manager.utils.DimenUtils
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import org.koin.androidx.compose.get
 
-class CustomizationSettings: Screen {
+class CustomizationSettings : Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
@@ -40,20 +40,20 @@ class CustomizationSettings: Screen {
         Scaffold(
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { pv ->
             Column(
                 modifier = Modifier
                     .padding(pv)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = DimenUtils.navBarPadding)
+                    .padding(bottom = DimenUtils.navBarPadding),
             ) {
                 SettingsTextField(
                     label = stringResource(R.string.settings_app_name),
                     pref = prefs.appName,
                     onPrefChange = {
                         prefs.appName = it
-                    }
+                    },
                 )
 
                 SettingsSwitch(
@@ -62,7 +62,7 @@ class CustomizationSettings: Screen {
                     pref = prefs.patchIcon,
                     onPrefChange = {
                         prefs.patchIcon = it
-                    }
+                    },
                 )
             }
         }
@@ -70,9 +70,7 @@ class CustomizationSettings: Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
-    fun TitleBar(
-        scrollBehavior: TopAppBarScrollBehavior
-    ) {
+    fun TitleBar(scrollBehavior: TopAppBarScrollBehavior) {
         val navigator = LocalNavigator.currentOrThrow
 
         LargeTopAppBar(
@@ -83,12 +81,11 @@ class CustomizationSettings: Screen {
                 IconButton(onClick = { navigator.pop() }) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back)
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
             },
-            scrollBehavior = scrollBehavior
+            scrollBehavior = scrollBehavior,
         )
     }
-
 }

@@ -21,12 +21,12 @@ fun SettingsSwitch(
             secondaryLabel?.let {
                 Text(text = it)
             }
-        }
+        },
     ) {
         Switch(
             checked = pref,
             enabled = !disabled,
-            onCheckedChange = { onPrefChange(!pref) }
+            onCheckedChange = { onPrefChange(!pref) },
         )
     }
 }

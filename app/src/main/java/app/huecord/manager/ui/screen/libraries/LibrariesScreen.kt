@@ -19,16 +19,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.koin.getScreenModel
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import app.huecord.manager.R
 import app.huecord.manager.ui.components.ThinDivider
 import app.huecord.manager.ui.viewmodel.libraries.LibrariesViewModel
 import app.huecord.manager.ui.widgets.libraries.LibraryItem
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.koin.getScreenModel
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 
-class LibrariesScreen: Screen {
+class LibrariesScreen : Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
@@ -39,17 +39,17 @@ class LibrariesScreen: Screen {
         Scaffold(
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { pv ->
             LazyColumn(
-                modifier = Modifier.padding(pv)
+                modifier = Modifier.padding(pv),
             ) {
                 itemsIndexed(viewModel.libraries.libraries) { i, library ->
                     Column {
                         LibraryItem(
-                            library = library
+                            library = library,
                         )
-                        if(i != viewModel.libraries.libraries.lastIndex) {
+                        if (i != viewModel.libraries.libraries.lastIndex) {
                             ThinDivider()
                         }
                     }
@@ -60,9 +60,7 @@ class LibrariesScreen: Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
-    fun TitleBar(
-        scrollBehavior: TopAppBarScrollBehavior
-    ) {
+    fun TitleBar(scrollBehavior: TopAppBarScrollBehavior) {
         val navigator = LocalNavigator.currentOrThrow
 
         LargeTopAppBar(
@@ -73,12 +71,11 @@ class LibrariesScreen: Screen {
                 IconButton(onClick = { navigator.pop() }) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back)
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
             },
-            scrollBehavior = scrollBehavior
+            scrollBehavior = scrollBehavior,
         )
     }
-
 }

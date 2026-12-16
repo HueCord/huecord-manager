@@ -24,15 +24,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.ui.components.settings.SettingsCategory
 import app.huecord.manager.ui.screen.about.AboutScreen
 import app.huecord.manager.utils.DimenUtils
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import org.koin.androidx.compose.get
 
 class SettingsScreen : Screen {
@@ -46,33 +46,33 @@ class SettingsScreen : Screen {
         Scaffold(
             topBar = { TitleBar(scrollBehavior) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
-            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+            modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { pv ->
             Column(
                 modifier = Modifier
                     .padding(pv)
                     .verticalScroll(rememberScrollState())
-                    .padding(bottom = DimenUtils.navBarPadding)
+                    .padding(bottom = DimenUtils.navBarPadding),
             ) {
                 SettingsCategory(
                     icon = Icons.Outlined.Palette,
                     text = stringResource(R.string.settings_appearance),
                     subtext = stringResource(R.string.settings_appearance_description),
-                    destination = ::AppearanceSettings
+                    destination = ::AppearanceSettings,
                 )
 
                 SettingsCategory(
                     icon = Icons.Outlined.AutoAwesome,
                     text = stringResource(R.string.settings_customization),
                     subtext = stringResource(R.string.settings_customization_description),
-                    destination = ::CustomizationSettings
+                    destination = ::CustomizationSettings,
                 )
 
                 SettingsCategory(
                     icon = Icons.Outlined.Tune,
                     text = stringResource(R.string.settings_advanced),
                     subtext = stringResource(R.string.settings_advanced_description),
-                    destination = ::AdvancedSettings
+                    destination = ::AdvancedSettings,
                 )
 
                 if (preferences.isDeveloper) {
@@ -80,7 +80,7 @@ class SettingsScreen : Screen {
                         icon = Icons.Outlined.Code,
                         text = stringResource(R.string.settings_developer),
                         subtext = stringResource(R.string.settings_developer_description),
-                        destination = ::DeveloperSettings
+                        destination = ::DeveloperSettings,
                     )
                 }
 
@@ -98,7 +98,7 @@ class SettingsScreen : Screen {
                             append(")")
                         }
                     },
-                    destination = ::AboutScreen
+                    destination = ::AboutScreen,
                 )
             }
         }
@@ -106,9 +106,7 @@ class SettingsScreen : Screen {
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
-    fun TitleBar(
-        scrollBehavior: TopAppBarScrollBehavior
-    ) {
+    fun TitleBar(scrollBehavior: TopAppBarScrollBehavior) {
         val navigator = LocalNavigator.currentOrThrow
 
         LargeTopAppBar(
@@ -119,12 +117,11 @@ class SettingsScreen : Screen {
                 IconButton(onClick = { navigator.pop() }) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back)
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
             },
-            scrollBehavior = scrollBehavior
+            scrollBehavior = scrollBehavior,
         )
     }
-
 }

@@ -25,22 +25,19 @@ inline fun <D> ApiResponse<D>.ifSuccessful(block: (D) -> Unit) {
     if (this is ApiResponse.Success) block(data)
 }
 
-fun <D> ApiResponse<D>.fold(
-    onSuccess: (D) -> Unit = {},
-    onError: () -> Unit = {}
-) {
+fun <D> ApiResponse<D>.fold(onSuccess: (D) -> Unit = {}, onError: () -> Unit = {}) {
     when (this) {
         is ApiResponse.Success -> onSuccess(data)
+
         is ApiResponse.Error,
-        is ApiResponse.Failure -> onError()
+        is ApiResponse.Failure,
+        -> onError()
     }
 }
 
 @Suppress("UNCHECKED_CAST")
-fun <T, R> ApiResponse<T>.transform(block: (T) -> R): ApiResponse<R> {
-    return when (this) {
-        is ApiResponse.Success -> ApiResponse.Success(block(data))
-        is ApiResponse.Error -> this as ApiResponse.Error<R>
-        is ApiResponse.Failure -> this as ApiResponse.Failure<R>
-    }
+fun <T, R> ApiResponse<T>.transform(block: (T) -> R): ApiResponse<R> = when (this) {
+    is ApiResponse.Success -> ApiResponse.Success(block(data))
+    is ApiResponse.Error -> this as ApiResponse.Error<R>
+    is ApiResponse.Failure -> this as ApiResponse.Failure<R>
 }

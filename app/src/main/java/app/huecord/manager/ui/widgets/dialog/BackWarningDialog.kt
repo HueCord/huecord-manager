@@ -14,10 +14,7 @@ import androidx.compose.ui.res.stringResource
 import app.huecord.manager.R
 
 @Composable
-fun BackWarningDialog(
-    onExitClick: () -> Unit,
-    onClose: () -> Unit
-) {
+fun BackWarningDialog(onExitClick: () -> Unit, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
         confirmButton = {
@@ -25,8 +22,8 @@ fun BackWarningDialog(
                 onClick = onClose,
                 colors = ButtonDefaults.filledTonalButtonColors(
                     containerColor = MaterialTheme.colorScheme.error,
-                    contentColor = MaterialTheme.colorScheme.onError
-                )
+                    contentColor = MaterialTheme.colorScheme.onError,
+                ),
             ) {
                 Text(stringResource(R.string.action_dismiss_nevermind))
             }
@@ -35,8 +32,8 @@ fun BackWarningDialog(
             TextButton(
                 onClick = onExitClick,
                 colors = ButtonDefaults.textButtonColors(
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer
-                )
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                ),
             ) {
                 Text(stringResource(R.string.action_confirm_exit))
             }
@@ -53,6 +50,6 @@ fun BackWarningDialog(
         containerColor = MaterialTheme.colorScheme.errorContainer,
         iconContentColor = MaterialTheme.colorScheme.onErrorContainer,
         titleContentColor = MaterialTheme.colorScheme.onErrorContainer,
-        textContentColor = MaterialTheme.colorScheme.onErrorContainer
+        textContentColor = MaterialTheme.colorScheme.onErrorContainer,
     )
 }

@@ -27,7 +27,7 @@ fun Label(
     textColor: Color,
     borderColor: Color = textColor,
     fillColor: Color = Color.Transparent,
-    iconColor: Color = textColor
+    iconColor: Color = textColor,
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -38,18 +38,19 @@ fun Label(
             .background(fillColor)
             .border(1.dp, borderColor, CircleShape)
             .then(
-                if (text == null)
+                if (text == null) {
                     Modifier.padding(5.dp)
-                else
+                } else {
                     Modifier.padding(vertical = 5.dp, horizontal = 7.dp)
-            )
+                },
+            ),
     ) {
         icon?.let {
             Icon(
                 imageVector = it,
                 contentDescription = null,
                 tint = iconColor,
-                modifier = Modifier.size(12.dp)
+                modifier = Modifier.size(12.dp),
             )
         }
         text?.let {
@@ -58,7 +59,7 @@ fun Label(
                 style = MaterialTheme.typography.labelSmall,
                 fontSize = 10.sp,
                 color = textColor,
-                maxLines = 1
+                maxLines = 1,
             )
         }
     }

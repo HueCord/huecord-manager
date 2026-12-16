@@ -31,13 +31,7 @@ import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ThemePickerOption(
-    theme: Theme,
-    colors: ColorScheme,
-    page: Int,
-    pagerState: PagerState,
-    prefs: PreferenceManager
-) {
+fun ThemePickerOption(theme: Theme, colors: ColorScheme, page: Int, pagerState: PagerState, prefs: PreferenceManager) {
     val scope = rememberCoroutineScope()
     val isSelected = pagerState.currentPage == page
 
@@ -45,7 +39,7 @@ fun ThemePickerOption(
         verticalArrangement = Arrangement.spacedBy(10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .animateContentSize(animationSpec = tween())
+            .animateContentSize(animationSpec = tween()),
     ) {
         if (isSelected) {
             Box(
@@ -53,8 +47,8 @@ fun ThemePickerOption(
                     .size(8.dp)
                     .background(
                         color = MaterialTheme.colorScheme.secondary,
-                        shape = CircleShape
-                    )
+                        shape = CircleShape,
+                    ),
             )
         }
 
@@ -72,17 +66,18 @@ fun ThemePickerOption(
                     }
                 }
                 .run {
-                    if (prefs.theme == theme)
+                    if (prefs.theme == theme) {
                         border(BorderStroke(4.dp, MaterialTheme.colorScheme.tertiary), CircleShape)
-                    else
+                    } else {
                         border(BorderStroke(2.dp, colors.inverseSurface), CircleShape)
-                }
+                    }
+                },
         ) {
             if (theme == Theme.SYSTEM) {
                 Icon(
                     imageVector = Icons.Outlined.Sync,
-                    contentDescription = null, // Covered by parent component
-                    tint = colors.onSurface
+                    contentDescription = null,
+                    tint = colors.onSurface,
                 )
             }
         }

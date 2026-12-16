@@ -36,10 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import app.huecord.manager.BuildConfig
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.koin.getScreenModel
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.installer.util.LogEntry
@@ -48,13 +44,15 @@ import app.huecord.manager.ui.widgets.installer.LogLine
 import app.huecord.manager.utils.DimenUtils
 import app.huecord.manager.utils.rememberFileSaveLauncher
 import app.huecord.manager.utils.thenIf
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.koin.getScreenModel
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import org.koin.androidx.compose.get
 import org.koin.core.parameter.parametersOf
 
 @OptIn(ExperimentalMaterial3Api::class)
-class LogViewerScreen(
-    val logs: List<LogEntry>
-) : Screen {
+class LogViewerScreen(val logs: List<LogEntry>) : Screen {
 
     @Composable
     override fun Content() {
@@ -68,7 +66,7 @@ class LogViewerScreen(
             topBar = { Toolbar(scrollBehavior, viewModel) },
             contentWindowInsets = WindowInsets(0, 0, 0, 0),
             modifier = Modifier
-                .nestedScroll(scrollBehavior.nestedScrollConnection)
+                .nestedScroll(scrollBehavior.nestedScrollConnection),
         ) { pv ->
             LazyColumn(
                 contentPadding = PaddingValues(bottom = DimenUtils.navBarPadding),
@@ -76,7 +74,7 @@ class LogViewerScreen(
                     .padding(pv)
                     .thenIf(!prefs.logsLineWrap) {
                         horizontalScroll(rememberScrollState())
-                    }
+                    },
             ) {
                 itemsIndexed(viewModel.logs) { i, log ->
                     LogLine(
@@ -84,7 +82,7 @@ class LogViewerScreen(
                         alternateBackground = i % 2 == 0 && prefs.logsAlternateBackground,
                         wrapText = prefs.logsLineWrap,
                         logPadding = viewModel.maxLogLength,
-                        onLongClick = { viewModel.copyLog(log) }
+                        onLongClick = { viewModel.copyLog(log) },
                     )
                 }
             }
@@ -92,10 +90,7 @@ class LogViewerScreen(
     }
 
     @Composable
-    private fun Toolbar(
-        scrollBehavior: TopAppBarScrollBehavior,
-        viewModel: LogViewerViewModel
-    ) {
+    private fun Toolbar(scrollBehavior: TopAppBarScrollBehavior, viewModel: LogViewerViewModel) {
         val navigator = LocalNavigator.currentOrThrow
         val context = LocalContext.current
         val saveFile = rememberFileSaveLauncher(content = viewModel.logsString)
@@ -106,7 +101,7 @@ class LogViewerScreen(
                 IconButton(onClick = { navigator.pop() }) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back)
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
             },
@@ -115,43 +110,41 @@ class LogViewerScreen(
                     mutableStateOf(false)
                 }
 
-                IconButton(onClick = { saveFile.launch("${BuildConfig.MOD_NAME}-Manager-${System.currentTimeMillis()}.log") }) {
+                IconButton(
+                    onClick = { saveFile.launch("${BuildConfig.MOD_NAME}-Manager-${System.currentTimeMillis()}.log") },
+                ) {
                     Icon(
                         imageVector = Icons.Outlined.Save,
-                        contentDescription = stringResource(R.string.action_save_logs)
+                        contentDescription = stringResource(R.string.action_save_logs),
                     )
                 }
 
                 IconButton(onClick = { viewModel.shareLogs(context) }) {
                     Icon(
                         imageVector = Icons.Filled.Share,
-                        contentDescription = stringResource(R.string.action_share_logs)
+                        contentDescription = stringResource(R.string.action_share_logs),
                     )
                 }
 
                 IconButton(onClick = { showDropdown = true }) {
                     Icon(
                         imageVector = Icons.Outlined.MoreVert,
-                        contentDescription = stringResource(R.string.action_more_options)
+                        contentDescription = stringResource(R.string.action_more_options),
                     )
                 }
 
                 Dropdown(
                     viewModel,
                     expanded = showDropdown,
-                    onDismiss = { showDropdown = false }
+                    onDismiss = { showDropdown = false },
                 )
             },
-            scrollBehavior = scrollBehavior
+            scrollBehavior = scrollBehavior,
         )
     }
 
     @Composable
-    fun Dropdown(
-        viewModel: LogViewerViewModel,
-        expanded: Boolean,
-        onDismiss: () -> Unit
-    ) {
+    fun Dropdown(viewModel: LogViewerViewModel, expanded: Boolean, onDismiss: () -> Unit) {
         val prefs: PreferenceManager = get()
 
         Box {
@@ -159,8 +152,9 @@ class LogViewerScreen(
                 expanded = expanded,
                 onDismissRequest = onDismiss,
                 offset = DpOffset(
-                    10.dp, 26.dp
-                )
+                    10.dp,
+                    26.dp,
+                ),
             ) {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.settings_logs_line_wrap)) },
@@ -168,9 +162,9 @@ class LogViewerScreen(
                     trailingIcon = {
                         Checkbox(
                             checked = prefs.logsLineWrap,
-                            onCheckedChange = { prefs.logsLineWrap = it }
+                            onCheckedChange = { prefs.logsLineWrap = it },
                         )
-                    }
+                    },
                 )
 
                 DropdownMenuItem(
@@ -179,17 +173,16 @@ class LogViewerScreen(
                     trailingIcon = {
                         Checkbox(
                             checked = prefs.logsAlternateBackground,
-                            onCheckedChange = { prefs.logsAlternateBackground = it }
+                            onCheckedChange = { prefs.logsAlternateBackground = it },
                         )
-                    }
+                    },
                 )
 
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.action_copy_logs)) },
-                    onClick = { viewModel.copyLogs() }
+                    onClick = { viewModel.copyLogs() },
                 )
             }
         }
     }
-
 }

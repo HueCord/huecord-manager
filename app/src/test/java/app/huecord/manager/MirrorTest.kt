@@ -17,7 +17,8 @@ class MirrorTest {
     fun mirrorNamesAreNeutral() = Mirror.entries.forEach { assertFalse(it.name.contains("VENDETTA")) }
 
     @Test
-    fun unknownStoredMirrorFallsBackToDefault() = assertEquals(Mirror.DEFAULT, enumOrDefault("VENDETTA", Mirror.DEFAULT))
+    fun unknownStoredMirrorFallsBackToDefault() =
+        assertEquals(Mirror.DEFAULT, enumOrDefault("VENDETTA", Mirror.DEFAULT))
 
     @Test
     fun missingStoredMirrorFallsBackToDefault() = assertEquals(Mirror.DEFAULT, enumOrDefault(null, Mirror.DEFAULT))

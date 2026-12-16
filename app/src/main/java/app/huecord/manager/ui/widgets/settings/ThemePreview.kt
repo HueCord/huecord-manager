@@ -22,10 +22,7 @@ import app.huecord.manager.utils.DiscordVersion
 import org.koin.androidx.compose.get
 
 @Composable
-fun ThemePreview(
-    colorScheme: ColorScheme,
-    modifier: Modifier = Modifier
-) {
+fun ThemePreview(colorScheme: ColorScheme, modifier: Modifier = Modifier) {
     val prefs: PreferenceManager = get()
     val bundleManager: BundleManager = get()
     val light = colorScheme.background.luminance() > 0.5f
@@ -39,75 +36,75 @@ fun ThemePreview(
     }
 
     Box(
-        modifier = modifier
+        modifier = modifier,
     ) {
         Icon(
             painter = painterResource(R.drawable.ts_bg),
             contentDescription = null,
             tint = colorScheme.background,
-            modifier = layerModifier
+            modifier = layerModifier,
         )
 
         Icon(
             painter = painterResource(R.drawable.ts_surface_l2),
             contentDescription = null,
             tint = colorScheme.surfaceColorAtElevation(2.dp),
-            modifier = layerModifier
+            modifier = layerModifier,
         )
 
         Icon(
             painter = painterResource(R.drawable.ts_surface_l1),
             contentDescription = null,
             tint = colorScheme.surfaceColorAtElevation(1.dp),
-            modifier = layerModifier
+            modifier = layerModifier,
         )
 
         Icon(
             painter = painterResource(R.drawable.ts_outline),
             contentDescription = null,
             tint = colorScheme.outline.copy(alpha = 0.3f),
-            modifier = layerModifier
+            modifier = layerModifier,
         )
 
         Image(
             painter = painterResource(R.drawable.ts_avatars),
             contentDescription = null,
-            modifier = layerModifier
+            modifier = layerModifier,
         )
 
         Icon(
             painter = painterResource(R.drawable.ts_primary),
             contentDescription = null,
             tint = colorScheme.primary,
-            modifier = layerModifier
+            modifier = layerModifier,
         )
 
         Icon(
             painter = painterResource(R.drawable.ts_content_50),
             contentDescription = null,
             tint = colorScheme.contentColorFor(colorScheme.background).copy(alpha = 0.5f),
-            modifier = layerModifier
+            modifier = layerModifier,
         )
 
         Icon(
             painter = painterResource(R.drawable.ts_content),
             contentDescription = null,
             tint = colorScheme.contentColorFor(colorScheme.background),
-            modifier = layerModifier
+            modifier = layerModifier,
         )
 
         Icon(
             painter = painterResource(R.drawable.ts_icon),
             contentDescription = null,
             tint = iconColor,
-            modifier = layerModifier
+            modifier = layerModifier,
         )
 
         Icon(
             painter = painterResource(R.drawable.ts_status),
             contentDescription = null,
-            tint = if(light) Color(0xFF686568) else Color.White,
-            modifier = layerModifier
+            tint = if (light) Color(0xFF686568) else Color.White,
+            modifier = layerModifier,
         )
     }
 }

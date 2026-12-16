@@ -32,11 +32,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import cafe.adriel.voyager.core.screen.Screen
-import cafe.adriel.voyager.core.screen.ScreenKey
-import cafe.adriel.voyager.koin.getScreenModel
-import cafe.adriel.voyager.navigator.LocalNavigator
-import cafe.adriel.voyager.navigator.currentOrThrow
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.installer.step.StepStatus
@@ -45,14 +40,17 @@ import app.huecord.manager.ui.widgets.dialog.BackWarningDialog
 import app.huecord.manager.ui.widgets.dialog.DownloadFailedDialog
 import app.huecord.manager.ui.widgets.installer.StepGroupCard
 import app.huecord.manager.utils.DiscordVersion
+import cafe.adriel.voyager.core.screen.Screen
+import cafe.adriel.voyager.core.screen.ScreenKey
+import cafe.adriel.voyager.koin.getScreenModel
+import cafe.adriel.voyager.navigator.LocalNavigator
+import cafe.adriel.voyager.navigator.currentOrThrow
 import okhttp3.internal.toImmutableList
 import org.koin.androidx.compose.get
 import org.koin.core.parameter.parametersOf
 import java.util.UUID
 
-class InstallerScreen(
-    val version: DiscordVersion
-) : Screen {
+class InstallerScreen(val version: DiscordVersion) : Screen {
 
     override val key: ScreenKey = "Installer-${UUID.randomUUID()}"
 
@@ -68,7 +66,6 @@ class InstallerScreen(
             viewModel.expandGroup(viewModel.runner.currentStep?.group)
         }
 
-        // Listen for error messages from InstallService
         val intentListener: (Intent) -> Unit = remember {
             {
                 val msg = it.getStringExtra("huecord.extras.EXTRA_MESSAGE")
@@ -84,23 +81,23 @@ class InstallerScreen(
         }
 
         BackHandler(
-            enabled = !viewModel.runner.completed
+            enabled = !viewModel.runner.completed,
         ) {
             viewModel.openBackDialog()
         }
 
-        if(viewModel.backDialogOpened) {
+        if (viewModel.backDialogOpened) {
             BackWarningDialog(
                 onExitClick = {
                     viewModel.closeBackDialog()
                     viewModel.cancelInstall()
                     nav.pop()
                 },
-                onClose = { viewModel.closeBackDialog() }
+                onClose = { viewModel.closeBackDialog() },
             )
         }
 
-        if(viewModel.runner.downloadErrored) {
+        if (viewModel.runner.downloadErrored) {
             DownloadFailedDialog(
                 onTryAgainClick = {
                     viewModel.dismissDownloadFailedDialog()
@@ -109,7 +106,7 @@ class InstallerScreen(
                 },
                 onDismiss = {
                     viewModel.dismissDownloadFailedDialog()
-                }
+                },
             )
         }
 
@@ -118,19 +115,20 @@ class InstallerScreen(
                 TitleBar(
                     viewModel = viewModel,
                     onBackClick = {
-                        if(!viewModel.runner.completed)
+                        if (!viewModel.runner.completed) {
                             viewModel.openBackDialog()
-                        else
+                        } else {
                             nav.pop()
-                    }
+                        }
+                    },
                 )
-            }
+            },
         ) {
             Column(
                 modifier = Modifier
                     .padding(it)
                     .padding(16.dp)
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberScrollState()),
             ) {
                 for ((group, steps) in viewModel.groupedSteps) {
                     key(group) {
@@ -146,12 +144,11 @@ class InstallerScreen(
                 if (viewModel.runner.completed) {
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Show launch only if success
                     val installSuccessful = viewModel.runner.currentStep?.status == StepStatus.SUCCESSFUL
                     if (installSuccessful) {
                         Button(
                             onClick = { viewModel.launchMod() },
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.action_launch))
                         }
@@ -162,18 +159,18 @@ class InstallerScreen(
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier
-                            .fillMaxWidth()
+                            .fillMaxWidth(),
                     ) {
                         FilledTonalButton(
                             onClick = { viewModel.shareLogs(activity!!) },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         ) {
                             Text(stringResource(R.string.action_share_logs))
                         }
 
                         FilledTonalButton(
                             onClick = { viewModel.clearCache() },
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f),
                         ) {
                             Text(stringResource(R.string.action_clear_cache))
                         }
@@ -185,10 +182,7 @@ class InstallerScreen(
 
     @Composable
     @OptIn(ExperimentalMaterial3Api::class)
-    private fun TitleBar(
-        onBackClick: () -> Unit,
-        viewModel: InstallerViewModel
-    ) {
+    private fun TitleBar(onBackClick: () -> Unit, viewModel: InstallerViewModel) {
         val prefs: PreferenceManager = get()
         val nav = LocalNavigator.currentOrThrow
 
@@ -198,7 +192,7 @@ class InstallerScreen(
                 IconButton(onClick = onBackClick) {
                     Icon(
                         imageVector = Icons.Filled.ArrowBack,
-                        contentDescription = stringResource(R.string.action_back)
+                        contentDescription = stringResource(R.string.action_back),
                     )
                 }
             },
@@ -207,12 +201,11 @@ class InstallerScreen(
                     IconButton(onClick = { nav.push(LogViewerScreen(viewModel.runner.logger.logs.toImmutableList())) }) {
                         Icon(
                             imageVector = Icons.Outlined.Article,
-                            contentDescription = stringResource(R.string.action_view_logs)
+                            contentDescription = stringResource(R.string.action_view_logs),
                         )
                     }
                 }
-            }
+            },
         )
     }
-
 }

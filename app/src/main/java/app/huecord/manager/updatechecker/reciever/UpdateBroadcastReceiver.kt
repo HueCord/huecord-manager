@@ -29,7 +29,7 @@ class UpdateBroadcastReceiver : BroadcastReceiver() {
                 putExtra(Intents.Extras.VERSION, versionCode)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             },
-            PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_IMMUTABLE,
         )
 
         NotificationCompat.Builder(context, Channels.UPDATE).apply {
@@ -43,5 +43,4 @@ class UpdateBroadcastReceiver : BroadcastReceiver() {
             nm.notify(notificationId, build())
         }
     }
-
 }

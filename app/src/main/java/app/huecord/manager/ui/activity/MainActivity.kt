@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
             ActivityCompat.requestPermissions(
                 this,
                 arrayOf("android.permission.POST_NOTIFICATIONS"),
-                0
+                0,
             )
         }
 

@@ -9,18 +9,12 @@ data class Commit(
     val sha: String,
     @SerialName("commit") val info: Info,
     @SerialName("html_url") val url: String,
-    val author: User?
+    val author: User?,
 ) {
 
     @Serializable
-    data class Info(
-        val message: String,
-        val committer: Committer
-    )
+    data class Info(val message: String, val committer: Committer)
 
     @Serializable
-    data class Committer(
-        val date: Instant
-    )
-
+    data class Committer(val date: Instant)
 }

@@ -7,7 +7,6 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
-/** HueCord's Reseam patches public key. */
 val patchesPublicKey = providers.gradleProperty("patchesPublicKey").orNull.orEmpty().also {
     require(it.matches(Regex("[0-9a-f]{64}"))) {
         "Set patchesPublicKey in gradle.properties to the hex public key HueCord patch bundle is signed with"
@@ -58,13 +57,15 @@ android {
 
             val keystoreFile = file("keystore.jks")
             signingConfig = if (keystoreFile.exists()) {
-                 signingConfigs.create("release") {
+                signingConfigs.create("release") {
                     storeFile = keystoreFile
                     storePassword = System.getenv("KEYSTORE_PASSWORD")
                     keyAlias = System.getenv("KEYSTORE_ENTRY_ALIAS")
                     keyPassword = System.getenv("KEYSTORE_ENTRY_PASSWORD")
                 }
-            } else signingConfigs["debug"]
+            } else {
+                signingConfigs["debug"]
+            }
         }
     }
 
@@ -81,10 +82,8 @@ android {
     androidComponents {
         onVariants(selector().withBuildType("release")) {
             it.packaging.resources.excludes.apply {
-                // Debug metadata
                 add("/**/*.version")
                 add("/kotlin-tooling-metadata.json")
-                // Kotlin debugging (https://github.com/Kotlin/kotlinx.coroutines/issues/2274)
                 add("/DebugProbesKt.bin")
             }
         }
@@ -92,11 +91,9 @@ android {
 
     packaging {
         resources {
-            // Reflection symbol list (https://stackoverflow.com/a/41073782/13964629)
             excludes += "/**/*.kotlin_builtins"
         }
     }
-
 }
 
 base {
@@ -132,34 +129,30 @@ dependencies {
     implementation(libs.reseam.sdk)
 }
 
-fun getCurrentBranch(): String? =
-    exec("git", "symbolic-ref", "--short", "HEAD")
+fun getCurrentBranch(): String? = exec("git", "symbolic-ref", "--short", "HEAD")
 
-fun getLatestCommit(): String? =
-    exec("git", "rev-parse", "--short", "HEAD")
+fun getLatestCommit(): String? = exec("git", "rev-parse", "--short", "HEAD")
 
 fun hasLocalCommits(): Boolean {
     val branch = getCurrentBranch() ?: return false
     return exec("git", "log", "origin/$branch..HEAD")?.isNotBlank() ?: false
 }
 
-fun hasLocalChanges(): Boolean =
-    exec("git", "status", "-s")?.isNotEmpty() ?: false
+fun hasLocalChanges(): Boolean = exec("git", "status", "-s")?.isNotEmpty() ?: false
 
-fun exec(vararg command: String): String? {
-    return try {
-        val result = providers.exec {
-            commandLine = command.toList()
-            isIgnoreExitValue = true
-        }
-        val errout = result.standardError.asText.get()
-
-        if (errout.isNotEmpty())
-            throw Error(errout)
-
-        result.standardOutput.asText.get().trim()
-    } catch (e: Throwable) {
-        e.printStackTrace()
-        null
+fun exec(vararg command: String): String? = try {
+    val result = providers.exec {
+        commandLine = command.toList()
+        isIgnoreExitValue = true
     }
+    val errout = result.standardError.asText.get()
+
+    if (errout.isNotEmpty()) {
+        throw Error(errout)
+    }
+
+    result.standardOutput.asText.get().trim()
+} catch (e: Throwable) {
+    e.printStackTrace()
+    null
 }

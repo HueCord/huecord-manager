@@ -12,7 +12,9 @@ import org.koin.core.component.inject
 import rikka.shizuku.Shizuku
 import java.io.File
 
-class ShizukuInstaller(private val context: Context) : Installer, KoinComponent {
+class ShizukuInstaller(private val context: Context) :
+    Installer,
+    KoinComponent {
 
     val installManager: InstallManager by inject()
 
@@ -25,7 +27,6 @@ class ShizukuInstaller(private val context: Context) : Installer, KoinComponent 
             throw Error("Failed to install due to missing Shizuku permissions")
         }
 
-        // The shell user can't read the app's internal storage, so the splits are streamed to pm
         val createResult = executeShellCommand("pm install-create -S ${apks.sumOf { it.length() }}")
         val sessionId = Regex("""\[(\d+)]""").find(createResult)?.groupValues?.get(1)
             ?: throw RuntimeException("Failed to create install session: $createResult")
@@ -49,9 +50,8 @@ class ShizukuInstaller(private val context: Context) : Installer, KoinComponent 
         process.outputStream.use { stdin -> input?.inputStream()?.use { it.copyTo(stdin) } }
 
         val errorStr = process.errorStream.bufferedReader().use { it.readText().trim() }
-        if(errorStr.isNotBlank()) throw RuntimeException("Failed to execute $command:\n\n$errorStr")
+        if (errorStr.isNotBlank()) throw RuntimeException("Failed to execute $command:\n\n$errorStr")
 
         return process.inputStream.bufferedReader().use { it.readText().trim() }
     }
-
 }

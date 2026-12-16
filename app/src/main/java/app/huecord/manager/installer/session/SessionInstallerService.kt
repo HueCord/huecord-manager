@@ -17,14 +17,14 @@ class InstallService : Service() {
         PackageInstaller.STATUS_FAILURE_CONFLICT to R.string.install_fail_conflict,
         PackageInstaller.STATUS_FAILURE_STORAGE to R.string.install_fail_storage,
         PackageInstaller.STATUS_FAILURE_INCOMPATIBLE to R.string.install_fail_incompatible,
-        8 /* STATUS_FAILURE_TIMEOUT (Added in Android 14) */ to R.string.install_fail_timeout
+        8 to R.string.install_fail_timeout,
     )
 
     override fun onStartCommand(intent: Intent, flags: Int, startId: Int): Int {
         val isInstall = intent.action == "huecord.actions.ACTION_INSTALL"
         when (val statusCode = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -999)) {
             PackageInstaller.STATUS_PENDING_USER_ACTION -> {
-                @Suppress("DEPRECATION") // No.
+                @Suppress("DEPRECATION")
                 val confirmationIntent = intent.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
@@ -39,13 +39,15 @@ class InstallService : Service() {
                 if (isInstall) {
                     messages[statusCode]?.let(::showToast)
 
-                    // Send error messages back to the activity for debugging (to be received by InstallerScreen)
                     startActivity(
                         Intent("huecord.actions.ACTION_INSTALL_FINISHED").apply {
                             setClass(this@InstallService, MainActivity::class.java)
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            putExtra("huecord.extras.EXTRA_MESSAGE", intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE))
-                        }
+                            putExtra(
+                                "huecord.extras.EXTRA_MESSAGE",
+                                intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE),
+                            )
+                        },
                     )
                 }
             }
@@ -56,5 +58,4 @@ class InstallService : Service() {
     }
 
     override fun onBind(intent: Intent): IBinder? = null
-
 }

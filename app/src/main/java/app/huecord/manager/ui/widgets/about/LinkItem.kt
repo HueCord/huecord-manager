@@ -23,11 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun LinkItem(
-    @DrawableRes icon: Int,
-    @StringRes label: Int,
-    link: String
-) {
+fun LinkItem(@DrawableRes icon: Int, @StringRes label: Int, link: String) {
     val uriHandler = LocalUriHandler.current
 
     Column(
@@ -37,18 +33,18 @@ fun LinkItem(
             .clickable(
                 onClick = { uriHandler.openUri(link) },
                 indication = ripple(bounded = false, radius = 40.dp),
-                interactionSource = remember { MutableInteractionSource() }
+                interactionSource = remember { MutableInteractionSource() },
             )
-            .padding(8.dp)
+            .padding(8.dp),
     ) {
         Icon(
             painter = painterResource(icon),
             contentDescription = stringResource(label),
-            modifier = Modifier.size(30.dp)
+            modifier = Modifier.size(30.dp),
         )
         Text(
             text = stringResource(label),
-            style = MaterialTheme.typography.labelMedium
+            style = MaterialTheme.typography.labelMedium,
         )
     }
 }
