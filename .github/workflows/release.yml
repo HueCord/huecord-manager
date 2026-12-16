@@ -1,53 +1,107 @@
 name: Release
 
 on:
-    workflow_dispatch:
-    push:
-        branches:
-            - main
-            - dev
+  workflow_dispatch:
+    inputs:
+      versionName:
+        description: Version name (e.g. 1.0.0)
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
 
 jobs:
-    release:
-        name: Release
-        permissions:
-            contents: write
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout
-              uses: actions/checkout@v4
-              with:
-                  fetch-depth: 0
+  release:
+    name: Build & release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      VERSION_NAME: ${{ inputs.versionName }}
+      TAG: v${{ inputs.versionName }}
+    steps:
+      - name: Validate inputs
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+        run: |
+          for name in KEYSTORE KEYSTORE_PASSWORD KEY_PASSWORD KEY_ALIAS; do
+            if [ -z "${!name}" ]; then
+              echo "::error::$name is required for releases."
+              exit 1
+            fi
+          done
+          if ! [[ "$VERSION_NAME" =~ ^[0-9]{1,2}\.[0-9]{1,2}\.[0-9]{1,2}$ ]]; then
+            echo "::error::Invalid versionName: $VERSION_NAME"
+            exit 1
+          fi
 
-            - name: Setup Java
-              uses: actions/setup-java@v4
-              with:
-                  distribution: "temurin"
-                  java-version: "21"
+      - name: Checkout
+        uses: actions/checkout@v4
 
-            - name: Setup Gradle
-              uses: gradle/actions/setup-gradle@v6
-              with:
-                  cache-provider: basic
+      - name: Check release is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::Release $TAG already exists."
+            exit 1
+          fi
 
-            - name: Setup Node.js
-              uses: actions/setup-node@v4
-              with:
-                  node-version: "lts/*"
-                  cache: "npm"
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
 
-            - name: Install dependencies
-              run: npm install
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v6
 
-            - name: Setup keystore
-              run: |
-                  echo "${{ secrets.KEYSTORE }}" | base64 --decode > "app/keystore.jks"
+      - name: Decode keystore
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+        run: echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/signing-key.jks"
 
-            - name: Release
-              env:
-                  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-                  KEYSTORE_ENTRY_ALIAS: ${{ vars.KEYSTORE_ENTRY_ALIAS }}
-                  KEYSTORE_ENTRY_PASSWORD: ${{ secrets.KEYSTORE_ENTRY_PASSWORD }}
-              run: |
-                  npx semantic-release
+      - name: Bump version
+        run: |
+          sed -i -E "s/^version = .*/version = $VERSION_NAME/" gradle.properties
+          if git diff --quiet gradle.properties; then
+            echo "Version unchanged."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: release $TAG" gradle.properties
+          fi
+
+      - name: Build
+        env:
+          KEYSTORE_FILE: ${{ runner.temp }}/signing-key.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ vars.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew --no-daemon testDebugUnitTest assembleRelease
+
+      - name: Collect APK
+        run: |
+          mkdir dist
+          mv app/build/outputs/apk/release/*-release.apk dist/HueCord-Manager.apk
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs dist/HueCord-Manager.apk | head -3
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git push origin HEAD
+          gh release create "$TAG" \
+            --target "$(git rev-parse HEAD)" \
+            --title "HueCord Manager $VERSION_NAME" \
+            --generate-notes \
+            dist/HueCord-Manager.apk

@@ -22,7 +22,7 @@ android {
         minSdk = 28
         targetSdk = 34
         versionName = version.toString()
-        versionCode = versionName!!.removePrefix("v").split("-").first().replace(".", "").toInt()
+        versionCode = versionCodeOf(versionName!!)
 
         buildConfigField("String", "MOD_NAME", "\"HueCord\"")
         buildConfigField("String", "REPO", "\"HueCord/huecord\"")
@@ -56,13 +56,13 @@ android {
                 "proguard-rules.pro",
             )
 
-            val keystoreFile = file("keystore.jks")
-            signingConfig = if (keystoreFile.exists()) {
+            val keystoreFile = System.getenv("KEYSTORE_FILE")?.takeIf { it.isNotBlank() }?.let(::file)
+            signingConfig = if (keystoreFile != null) {
                 signingConfigs.create("release") {
                     storeFile = keystoreFile
                     storePassword = System.getenv("KEYSTORE_PASSWORD")
-                    keyAlias = System.getenv("KEYSTORE_ENTRY_ALIAS")
-                    keyPassword = System.getenv("KEYSTORE_ENTRY_PASSWORD")
+                    keyAlias = System.getenv("KEY_ALIAS")
+                    keyPassword = System.getenv("KEY_PASSWORD")
                 }
             } else {
                 signingConfigs["debug"]
