@@ -133,11 +133,13 @@ class AboutScreen : Screen {
                             link = BuildConfig.ORG_LINK
                         )
 
-                        LinkItem(
-                            icon = R.drawable.ic_discord,
-                            label = R.string.label_discord,
-                            link = BuildConfig.INVITE_LINK
-                        )
+                        if (hasLink(BuildConfig.INVITE_LINK)) {
+                            LinkItem(
+                                icon = R.drawable.ic_discord,
+                                label = R.string.label_discord,
+                                link = BuildConfig.INVITE_LINK
+                            )
+                        }
                     }
                 }
 
@@ -192,62 +194,38 @@ class AboutScreen : Screen {
                     modifier = Modifier.padding(horizontal = 16.dp)
                 ) {
                     ElevatedCard {
-                        ListItem(
-                            text = "Pylix",
-                            subtext = "Past developer of Bunny",
-                            imageUrl = "https://github.com/pylixonly.png",
-                            onClick = {
-                                uriHandler.openUri("https://github.com/pylixonly")
-                            }
-                        )
-                        ListItem(
-                            text = "Fiery",
-                            subtext = "Past developer of the iOS tweak",
-                            imageUrl = "https://github.com/FieryFlames.png",
-                            onClick = {
-                                uriHandler.openUri("https://github.com/FieryFlames")
-                            }
-                        )
-                        ListItem(
-                            text = "Maisy",
-                            subtext = "Past developer of Vendetta",
-                            imageUrl = "https://github.com/maisymoe.png",
-                            onClick = {
-                                uriHandler.openUri("https://github.com/maisymoe")
-                            }
-                        )
-                        ListItem(
-                            text = "Wing",
-                            subtext = "Past developer of Manager",
-                            imageUrl = "https://github.com/wingio.png",
-                            onClick = {
-                                uriHandler.openUri("https://github.com/wingio")
-                            }
-                        )
-                        ListItem(
-                            text = "Kasi",
-                            subtext = "Past developer of the Xposed Module",
-                            imageUrl = "https://github.com/redstonekasi.png",
-                            onClick = {
-                                uriHandler.openUri("https://github.com/redstonekasi")
-                            }
-                        )
-                        ListItem(
-                            text = "rushii",
-                            subtext = "Developer of the installer, zip library, and a portions of patching",
-                            imageUrl = "https://github.com/rushiiMachine.png",
-                            onClick = {
-                                uriHandler.openUri("https://github.com/rushiiMachine")
-                            }
-                        )
-                        ListItem(
-                            text = "Xinto",
-                            subtext = "Developer of the preference manager",
-                            imageUrl = "https://github.com/X1nto.png",
-                            onClick = {
-                                uriHandler.openUri("https://github.com/X1nto")
-                            }
-                        )
+                        SPECIAL_THANKS.forEach { member ->
+                            ListItem(
+                                text = member.name,
+                                subtext = member.role,
+                                imageUrl = "https://github.com/${member.username}.png",
+                                onClick = {
+                                    uriHandler.openUri("https://github.com/${member.username}")
+                                }
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = stringResource(R.string.label_based_on),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(16.dp),
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Box(
+                    modifier = Modifier.padding(horizontal = 16.dp)
+                ) {
+                    ElevatedCard {
+                        BASED_ON.forEach { project ->
+                            ListItem(
+                                text = project.name,
+                                subtext = project.license,
+                                onClick = {
+                                    uriHandler.openUri(project.url)
+                                }
+                            )
+                        }
                     }
                 }
 

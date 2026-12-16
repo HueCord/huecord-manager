@@ -4,8 +4,7 @@ import app.huecord.manager.BuildConfig
 
 object Constants {
     val TEAM_MEMBERS = listOf(
-        TeamMember("Palm", "Lead developer", "palmdevs"),
-        TeamMember("cocobo1", "Developer", "C0C0B01"),
+        TeamMember("DarkModeBR", "Lead developer", "DarkModeBR"),
     )
 
     val DUMMY_VERSION = DiscordVersion(1, 0, DiscordVersion.Type.STABLE)
