@@ -27,7 +27,6 @@ import app.huecord.manager.installer.shizuku.ShizukuInstaller
 import app.huecord.manager.installer.shizuku.ShizukuPermissions
 import app.huecord.manager.network.dto.Release
 import app.huecord.manager.network.utils.CommitsPagingSource
-import app.huecord.manager.network.utils.dataOrNull
 import app.huecord.manager.utils.DiscordVersion
 import app.huecord.manager.utils.isMiui
 import app.huecord.manager.utils.showToast
@@ -95,9 +94,9 @@ class HomeViewModel(
 
     private fun checkForUpdate() {
         screenModelScope.launch {
-            release = repo.getLatestRelease("HueCord/huecord-manager").dataOrNull
+            release = repo.getLatestRelease(MANAGER_REPO, listOf(MANAGER_ASSET))
             release?.let {
-                updateDownloadUrl = it.assets.firstOrNull { asset -> asset.name.endsWith(".apk") }?.browserDownloadUrl
+                updateDownloadUrl = it.assets.single().browserDownloadUrl
                 showUpdateDialog = it.tagName.removePrefix("v") != BuildConfig.VERSION_NAME
             }
         }
@@ -136,5 +135,10 @@ class HomeViewModel(
 
             installer.installApks(silent = !isMiui, update)
         }
+    }
+
+    private companion object {
+        const val MANAGER_REPO = "HueCord/huecord-manager"
+        const val MANAGER_ASSET = "HueCord-Manager.apk"
     }
 }

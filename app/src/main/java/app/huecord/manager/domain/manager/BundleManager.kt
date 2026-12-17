@@ -8,7 +8,6 @@ import androidx.compose.runtime.setValue
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.domain.repository.RestRepository
 import app.huecord.manager.network.dto.Release
-import app.huecord.manager.network.utils.dataOrNull
 import app.huecord.manager.utils.DiscordVersion
 import app.huecord.manager.utils.deviceAbis
 import app.reseam.sdk.Compatibility
@@ -62,7 +61,7 @@ class BundleManager(
             return read(file, release = null)
         }
 
-        val release = repo.getLatestRelease(BuildConfig.REPO).dataOrNull
+        val release = repo.getLatestRelease(BuildConfig.REPO, listOf(BUNDLE_ASSET))
         if (release == null || (release.tagName == prefs.moduleVersion && file.exists())) return cached()
         return runCatching { download(release) }.getOrElse { error ->
             Log.w(TAG, "Can't use HueCord ${release.tagName}", error)
