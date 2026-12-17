@@ -24,12 +24,12 @@ class ShizukuInstaller(private val context: Context) :
                 context.showToast(R.string.msg_shizuku_denied, short = false)
             }
 
-            throw Error("Failed to install due to missing Shizuku permissions")
+            throw Error("Não foi possível instalar porque faltam as permissões do Shizuku")
         }
 
         val createResult = executeShellCommand("pm install-create -S ${apks.sumOf { it.length() }}")
         val sessionId = Regex("""\[(\d+)]""").find(createResult)?.groupValues?.get(1)
-            ?: throw RuntimeException("Failed to create install session: $createResult")
+            ?: throw RuntimeException("Não foi possível criar a sessão de instalação: $createResult")
 
         apks.forEach {
             executeShellCommand("pm install-write -S ${it.length()} $sessionId ${it.name} -", input = it)
@@ -37,7 +37,7 @@ class ShizukuInstaller(private val context: Context) :
 
         val commitResult = executeShellCommand("pm install-commit $sessionId")
         if (!commitResult.startsWith("Success") && !commitResult.contains("Completed with warning(s)")) {
-            throw RuntimeException("Failed to install: $commitResult")
+            throw RuntimeException("Não foi possível instalar: $commitResult")
         }
 
         installManager.getInstalled()
@@ -50,7 +50,7 @@ class ShizukuInstaller(private val context: Context) :
         process.outputStream.use { stdin -> input?.inputStream()?.use { it.copyTo(stdin) } }
 
         val errorStr = process.errorStream.bufferedReader().use { it.readText().trim() }
-        if (errorStr.isNotBlank()) throw RuntimeException("Failed to execute $command:\n\n$errorStr")
+        if (errorStr.isNotBlank()) throw RuntimeException("Não foi possível executar $command:\n\n$errorStr")
 
         return process.inputStream.bufferedReader().use { it.readText().trim() }
     }

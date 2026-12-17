@@ -18,5 +18,5 @@ fun Context.getResBytes(@AnyRes id: Int): ByteArray {
     return this.javaClass.classLoader
         ?.getResourceAsStream(resPath)
         ?.use(InputStream::readBytes)
-        ?: error("Failed to get resource file $resPath from APK")
+        ?: error("Não foi possível obter o arquivo de recurso $resPath do APK")
 }

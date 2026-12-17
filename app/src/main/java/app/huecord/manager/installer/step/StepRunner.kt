@@ -31,13 +31,13 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
     private val paths: PathManager by inject()
     private val debugInfo = """
             ${BuildConfig.MOD_NAME} Manager v${BuildConfig.VERSION_NAME}
-            Built from commit ${BuildConfig.GIT_COMMIT} on ${BuildConfig.GIT_BRANCH} ${if (BuildConfig.GIT_LOCAL_CHANGES || BuildConfig.GIT_LOCAL_COMMITS) "(Changes Present)" else ""}
+            Compilado a partir do commit ${BuildConfig.GIT_COMMIT} em ${BuildConfig.GIT_BRANCH} ${if (BuildConfig.GIT_LOCAL_CHANGES || BuildConfig.GIT_LOCAL_COMMITS) "(com alterações)" else ""}
             
-            Running Android ${Build.VERSION.RELEASE}, API level ${Build.VERSION.SDK_INT}
-            Supported ABIs: ${Build.SUPPORTED_ABIS.joinToString()}
-            Device: ${Build.MANUFACTURER} - ${Build.MODEL} (${Build.DEVICE})
+            Executando Android ${Build.VERSION.RELEASE}, nível de API ${Build.VERSION.SDK_INT}
+            ABIs compatíveis: ${Build.SUPPORTED_ABIS.joinToString()}
+            Dispositivo: ${Build.MANUFACTURER} - ${Build.MODEL} (${Build.DEVICE})
             ${if (Build.VERSION.SDK_INT > Build.VERSION_CODES.S) "SOC: ${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL}\n" else "\n\n"} 
-            Adding ${BuildConfig.MOD_NAME} to Discord v$discordVersion
+            Adicionando o ${BuildConfig.MOD_NAME} ao Discord v$discordVersion
             
             
     """.trimIndent()
@@ -81,7 +81,7 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
             .firstOrNull()
 
         if (step == null) {
-            throw IllegalArgumentException("No completed step ${T::class.simpleName} exists in container")
+            throw IllegalArgumentException("Nenhuma etapa ${T::class.simpleName} concluída foi encontrada")
         }
 
         return step
@@ -94,7 +94,7 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
             currentStep = step
             val error = step.runCatching(this)
             if (error != null) {
-                logger.e("Failed on ${step::class.simpleName}", error)
+                logger.e("Falha em ${step::class.simpleName}", error)
 
                 completed = true
                 return error

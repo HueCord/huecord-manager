@@ -55,7 +55,7 @@ class ManagerApplication : Application() {
 
         val updates = NotificationChannel(
             "${BuildConfig.APPLICATION_ID}.notifications.UPDATE",
-            "Discord updates",
+            "Atualizações do Discord",
             NotificationManager.IMPORTANCE_DEFAULT,
         )
 

@@ -105,7 +105,7 @@ class InstallerViewModel(
 
     fun cancelInstall() {
         runCatching {
-            job.cancel("User exited the installer")
+            job.cancel("O usuário saiu do instalador")
         }
     }
 

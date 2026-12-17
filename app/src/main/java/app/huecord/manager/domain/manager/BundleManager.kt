@@ -58,7 +58,7 @@ class BundleManager(
         val custom = prefs.patchBundleLocation.takeIf { prefs.isDeveloper && it.isNotBlank() }
         if (custom != null) {
             val file = File(custom)
-            check(file.isFile) { "No patch bundle at $custom" }
+            check(file.isFile) { "Nenhum pacote de patches em $custom" }
             return read(file, release = null)
         }
 
@@ -71,18 +71,18 @@ class BundleManager(
     }
 
     private fun cached(): PatchBundle {
-        check(file.exists() && prefs.moduleVersion.isNotEmpty()) { "Couldn't download HueCord patches" }
+        check(file.exists() && prefs.moduleVersion.isNotEmpty()) { "Não foi possível baixar os patches do HueCord" }
         return read(file, prefs.moduleVersion)
     }
 
     private suspend fun download(release: Release): PatchBundle {
         val url = release.assets.find { it.name == BUNDLE_ASSET }?.browserDownloadUrl
-            ?: error("HueCord ${release.tagName} has no patch bundle")
+            ?: error("O HueCord ${release.tagName} não tem pacote de patches")
         val download = file.resolveSibling("$BUNDLE_ASSET.download")
         try {
             when (val result = downloadManager.download(url, download) {}) {
-                is DownloadResult.Error -> error("Couldn't download HueCord patches: ${result.debugReason}")
-                DownloadResult.Cancelled -> error("Downloading HueCord patches was cancelled")
+                is DownloadResult.Error -> error("Não foi possível baixar os patches do HueCord: ${result.debugReason}")
+                DownloadResult.Cancelled -> error("O download dos patches do HueCord foi cancelado")
                 DownloadResult.Success -> {}
             }
             val bundle = read(download, release.tagName)
@@ -110,15 +110,15 @@ class BundleManager(
             null -> {}
 
             is Problem.BundleTooOld ->
-                error("$name was built for Reseam ${problem.built}, this Manager runs ${problem.running}")
+                error("$name foi feito para o Reseam ${problem.built}, mas este Manager usa o ${problem.running}")
 
             is Problem.EngineTooOld ->
-                error("$name needs Reseam ${problem.built}, update HueCord Manager")
+                error("$name precisa do Reseam ${problem.built}, atualize o HueCord Manager")
 
-            else -> error("$name's patches can't be read: $problem")
+            else -> error("Não foi possível ler os patches de $name: $problem")
         }
         check(metadata.trusted || release == null) {
-            "$name's patches are signed by an unknown key ${metadata.publicKey}"
+            "Os patches de $name foram assinados por uma chave desconhecida: ${metadata.publicKey}"
         }
 
         val versions = inspection.patches
@@ -126,13 +126,14 @@ class BundleManager(
             .filter { it.`package` == DISCORD_PACKAGE }
             .flatMap { it.versions }
             .toSet()
-        val version = versions.singleOrNull() ?: error("The bundle must pin one Discord version, found $versions")
+        val version = versions.singleOrNull()
+            ?: error("O pacote precisa fixar uma única versão do Discord, mas foram encontradas: $versions")
         return PatchBundle(
             file = file,
             signer = metadata.publicKey,
             release = release,
             discordVersion = DiscordVersion.fromVersionName(version)
-                ?: error("The bundle pins an unknown Discord version: $version"),
+                ?: error("O pacote fixa uma versão desconhecida do Discord: $version"),
         )
     }
 

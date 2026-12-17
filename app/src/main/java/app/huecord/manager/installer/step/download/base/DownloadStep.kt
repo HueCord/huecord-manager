@@ -47,7 +47,7 @@ abstract class DownloadStep : Step() {
         var lastLoggedPercentage = -1
         val logIncrement = 10
 
-        runner.logger.i("Downloading $fileName from $downloadUrl")
+        runner.logger.i("Baixando $fileName de $downloadUrl")
 
         val result = downloadManager.download(downloadUrl, destination) { newProgress ->
             progress = newProgress
@@ -56,7 +56,7 @@ abstract class DownloadStep : Step() {
                 val currentPercentage = (newProgress * 100f).roundToInt()
                 if (currentPercentage > lastLoggedPercentage && (currentPercentage % logIncrement == 0)) {
                     lastLoggedPercentage = currentPercentage
-                    runner.logger.d("$fileName download progress: $currentPercentage%")
+                    runner.logger.d("Progresso do download de $fileName: $currentPercentage%")
                 }
             }
         }
@@ -67,51 +67,51 @@ abstract class DownloadStep : Step() {
             }
 
             is DownloadResult.Error -> {
-                runner.logger.e("Current mirror ${preferenceManager.mirror.name} failed: ${result.debugReason}")
+                runner.logger.e("O servidor atual ${preferenceManager.mirror.name} falhou: ${result.debugReason}")
                 return false
             }
 
             is DownloadResult.Cancelled -> {
                 status = StepStatus.UNSUCCESSFUL
                 if (destination.delete()) {
-                    runner.logger.i("$fileName deleted from cache due to cancellation")
+                    runner.logger.i("$fileName foi excluído do cache por causa do cancelamento")
                 }
-                throw CancellationException("$fileName download cancelled")
+                throw CancellationException("Download de $fileName cancelado")
             }
         }
     }
 
     open suspend fun verify() {
         if (!destination.exists()) {
-            error("Downloaded file is missing: ${destination.absolutePath}")
+            error("O arquivo baixado não existe: ${destination.absolutePath}")
         }
 
         if (destination.length() <= 0) {
-            error("Downloaded file is empty: ${destination.absolutePath}")
+            error("O arquivo baixado está vazio: ${destination.absolutePath}")
         }
     }
 
     override suspend fun run(runner: StepRunner) {
         val fileName = destination.name
-        runner.logger.i("Checking if $fileName is cached")
+        runner.logger.i("Verificando se $fileName está em cache")
         if (destination.exists()) {
-            runner.logger.i("Checking if $fileName isn't empty")
+            runner.logger.i("Verificando se $fileName não está vazio")
             if (destination.length() > 0) {
-                runner.logger.i("$fileName is cached")
+                runner.logger.i("$fileName está em cache")
                 cached = true
 
-                runner.logger.i("Moving $fileName to working directory")
+                runner.logger.i("Movendo $fileName para o diretório de trabalho")
                 destination.copyTo(workingCopy, true)
 
                 status = StepStatus.SUCCESSFUL
                 return
             }
 
-            runner.logger.i("Deleting empty file: $fileName")
+            runner.logger.i("Excluindo o arquivo vazio: $fileName")
             destination.delete()
         }
 
-        runner.logger.i("$fileName was not properly cached, downloading now")
+        runner.logger.i("$fileName não está em cache corretamente, baixando agora")
 
         var downloadUrl = if (downloadMirrorUrlPath != null) {
             preferenceManager.mirror.baseUrl + downloadMirrorUrlPath
@@ -124,7 +124,7 @@ abstract class DownloadStep : Step() {
         if (!successfulDownload && downloadMirrorUrlPath != null) {
             for (mirror in Mirror.entries - preferenceManager.mirror) {
                 downloadUrl = mirror.baseUrl + downloadMirrorUrlPath
-                runner.logger.i("Trying mirror: ${mirror.name}")
+                runner.logger.i("Tentando o servidor: ${mirror.name}")
 
                 if (download(downloadUrl, destination, runner)) {
                     preferenceManager.mirror = mirror
@@ -139,13 +139,13 @@ abstract class DownloadStep : Step() {
                 context.showToast(R.string.msg_download_failed)
                 runner.downloadErrored = true
             }
-            throw Error("Failed to download $fileName from all mirrors.")
+            throw Error("Não foi possível baixar $fileName de nenhum servidor.")
         }
 
         try {
-            runner.logger.i("Verifying downloaded file")
+            runner.logger.i("Verificando o arquivo baixado")
             verify()
-            runner.logger.i("$fileName downloaded successfully")
+            runner.logger.i("$fileName baixado com sucesso")
         } catch (t: Throwable) {
             mainThread {
                 context.showToast(R.string.msg_download_verify_failed)
@@ -153,7 +153,7 @@ abstract class DownloadStep : Step() {
             throw t
         }
 
-        runner.logger.i("Moving $fileName to working directory")
+        runner.logger.i("Movendo $fileName para o diretório de trabalho")
         destination.copyTo(workingCopy, true)
     }
 }

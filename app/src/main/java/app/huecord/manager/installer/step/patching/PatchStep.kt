@@ -45,7 +45,9 @@ class PatchStep(private val outputDir: File) : Step() {
         val module = runner.getCompletedStep<DownloadModStep>().workingCopy
 
         val bundle = bundleManager.load()
-        if (bundle.custom) runner.logger.w("Using custom patch bundle ${bundle.file}, signed by ${bundle.signer}")
+        if (bundle.custom) {
+            runner.logger.w("Usando o pacote de patches personalizado ${bundle.file}, assinado por ${bundle.signer}")
+        }
 
         val request = PatchRequest(
             apkPath = baseApk.absolutePath,
@@ -63,8 +65,8 @@ class PatchStep(private val outputDir: File) : Step() {
         }
         val metrics = outcome.metrics
         runner.logger.i(
-            "Patched in ${metrics.totalDurationMs} ms" +
-                (metrics.peakRssBytes?.let { ", peak memory ${it / 1_048_576u} MB" } ?: ""),
+            "Patches aplicados em ${metrics.totalDurationMs} ms" +
+                (metrics.peakRssBytes?.let { ", pico de memória de ${it / 1_048_576u} MB" } ?: ""),
         )
     }
 
@@ -84,9 +86,9 @@ class PatchStep(private val outputDir: File) : Step() {
     private fun Logger.log(event: RunEvent) = when (event) {
         is RunEvent.Info -> i(event.message)
 
-        is RunEvent.PhaseStarted -> d("Phase ${event.phase.name.lowercase()}")
+        is RunEvent.PhaseStarted -> d("Fase ${event.phase.name.lowercase()}")
 
-        is RunEvent.PatchStarted -> d("Applying ${event.patch}")
+        is RunEvent.PatchStarted -> d("Aplicando ${event.patch}")
 
         is RunEvent.PatchLog -> when (event.field0.level) {
             LogLevel.DEBUG -> d(event.field0.message)
@@ -95,12 +97,12 @@ class PatchStep(private val outputDir: File) : Step() {
         }
 
         is RunEvent.PatchFinished -> when (val status = event.status) {
-            is PatchStatus.Failed -> e("${event.patch} failed: ${status.reason}")
-            is PatchStatus.Skipped -> i("${event.patch} skipped: ${status.reason}")
+            is PatchStatus.Failed -> e("${event.patch} falhou: ${status.reason}")
+            is PatchStatus.Skipped -> i("${event.patch} ignorado: ${status.reason}")
             else -> d("${event.patch}: $status")
         }
 
-        is RunEvent.PatchesReverted -> i("Reapplying ${event.patches.joinToString()}")
+        is RunEvent.PatchesReverted -> i("Reaplicando ${event.patches.joinToString()}")
     }
 
     internal companion object {

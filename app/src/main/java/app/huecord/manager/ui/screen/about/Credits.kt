@@ -13,13 +13,13 @@ val BASED_ON = listOf(
 )
 
 val SPECIAL_THANKS = listOf(
-    TeamMember("Pylix", "Past developer of Bunny", "pylixonly"),
-    TeamMember("Fiery", "Past developer of the iOS tweak", "FieryFlames"),
-    TeamMember("Maisy", "Past developer of Vendetta", "maisymoe"),
-    TeamMember("Wing", "Past developer of Manager", "wingio"),
-    TeamMember("Kasi", "Past developer of the Xposed Module", "redstonekasi"),
-    TeamMember("rushii", "Developer of the installer, zip library, and a portions of patching", "rushiiMachine"),
-    TeamMember("Xinto", "Developer of the preference manager", "X1nto"),
+    TeamMember("Pylix", "Desenvolveu o Bunny", "pylixonly"),
+    TeamMember("Fiery", "Desenvolveu o tweak para iOS", "FieryFlames"),
+    TeamMember("Maisy", "Desenvolveu o Vendetta", "maisymoe"),
+    TeamMember("Wing", "Desenvolveu o Manager", "wingio"),
+    TeamMember("Kasi", "Desenvolveu o módulo Xposed", "redstonekasi"),
+    TeamMember("rushii", "Desenvolveu o instalador, a biblioteca zip e partes do sistema de patches", "rushiiMachine"),
+    TeamMember("Xinto", "Desenvolveu o gerenciador de preferências", "X1nto"),
 )
 
 fun hasLink(link: String) = link.isNotBlank()

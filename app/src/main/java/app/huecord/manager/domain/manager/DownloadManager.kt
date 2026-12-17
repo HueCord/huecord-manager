@@ -31,7 +31,7 @@ class DownloadManager(private val httpClient: HttpClient) {
         try {
             httpClient.prepareGet(url).execute { response ->
                 if (!response.status.isSuccess()) {
-                    throw IOException("HTTP Error: ${response.status}")
+                    throw IOException("Erro HTTP: ${response.status}")
                 }
 
                 val body = response.bodyAsChannel()
@@ -62,13 +62,13 @@ class DownloadManager(private val httpClient: HttpClient) {
             return DownloadResult.Cancelled
         } catch (_: SocketTimeoutException) {
             tempOut.delete()
-            return DownloadResult.Error("Download timed out")
+            return DownloadResult.Error("O tempo do download se esgotou")
         } catch (e: IOException) {
             tempOut.delete()
-            return DownloadResult.Error("Download failed: ${e.message}")
+            return DownloadResult.Error("Falha no download: ${e.message}")
         } catch (e: Exception) {
             tempOut.delete()
-            return DownloadResult.Error(e.message ?: "Unknown download error")
+            return DownloadResult.Error(e.message ?: "Erro desconhecido no download")
         }
 
         if (totalBytes > 0 && bytesCopied < totalBytes) {
@@ -77,7 +77,9 @@ class DownloadManager(private val httpClient: HttpClient) {
 
             if (percentageDifference > 0.01f) {
                 tempOut.delete()
-                return DownloadResult.Error("Download incomplete. Expected $totalBytes bytes, but got $bytesCopied")
+                return DownloadResult.Error(
+                    "Download incompleto. Eram esperados $totalBytes bytes, mas foram recebidos $bytesCopied",
+                )
             }
         }
 
@@ -87,7 +89,7 @@ class DownloadManager(private val httpClient: HttpClient) {
             return DownloadResult.Success
         } else {
             tempOut.delete()
-            return DownloadResult.Error("Downloaded file is empty or missing")
+            return DownloadResult.Error("O arquivo baixado está vazio ou não existe")
         }
     }
 }

@@ -30,7 +30,7 @@ abstract class Step : KoinComponent {
 
     suspend fun runCatching(runner: StepRunner): Throwable? {
         if (status != StepStatus.QUEUED) {
-            throw IllegalStateException("Cannot execute a step that has already started")
+            throw IllegalStateException("Não é possível executar uma etapa que já começou")
         }
 
         status = StepStatus.ONGOING
