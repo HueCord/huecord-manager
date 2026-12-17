@@ -106,7 +106,6 @@ class HomeScreen : Screen {
             ) {
                 AppIcon(
                     customIcon = prefs.patchIcon,
-                    releaseChannel = targetVersion?.type,
                     modifier = Modifier.size(60.dp),
                 )
 

@@ -4,24 +4,16 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.R
-import app.huecord.manager.utils.DiscordVersion
 
 @Composable
-fun AppIcon(customIcon: Boolean, releaseChannel: DiscordVersion.Type?, modifier: Modifier = Modifier) {
-    val iconColor = remember(customIcon, releaseChannel) {
-        when {
-            customIcon -> Color(BuildConfig.MODDED_APP_ICON)
-            releaseChannel == DiscordVersion.Type.ALPHA -> Color(BuildConfig.MODDED_APP_ICON_ALPHA)
-            else -> Color(BuildConfig.MODDED_APP_ICON_OTHER)
-        }
-    }
+fun AppIcon(customIcon: Boolean, modifier: Modifier = Modifier) {
+    val iconColor = Color(if (customIcon) BuildConfig.MODDED_APP_ICON else BuildConfig.DISCORD_APP_ICON)
 
     Image(
         painter = painterResource(id = R.drawable.ic_discord_icon),

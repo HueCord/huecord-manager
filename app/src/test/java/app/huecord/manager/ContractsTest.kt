@@ -28,13 +28,29 @@ class ContractsTest {
     fun moddedIconUsesTheHueCordColor() = assertEquals(0xFF8B5CF6.toInt(), BuildConfig.MODDED_APP_ICON)
 
     @Test
+    fun discordIconUsesTheDiscordColor() = assertEquals(0xFF5865F2.toInt(), BuildConfig.DISCORD_APP_ICON)
+
+    @Test
+    fun discordIconByDefault() = assertEquals(listOf(PatchStep.ICON), PatchStep.disabledIcons(patchIcon = false))
+
+    @Test
+    fun huecordIconWhenChosen() = assertEquals(listOf(PatchStep.DISCORD_ICON), PatchStep.disabledIcons(patchIcon = true))
+
+    @Test
     fun moduleAsset() = assertEquals("app-release.apk", BundleManager.MODULE_ASSET)
 
     @Test
     fun patchNames() = assertEquals(
-        listOf("huecord", "changePackageName", "changeAppName", "enableDebugging", "huecordIcon")
+        listOf("huecord", "changePackageName", "changeAppName", "enableDebugging", "huecordIcon", "discordIcon")
             .map { "app.huecord.patches.discord.$it" },
-        listOf(PatchStep.HUECORD, PatchStep.PACKAGE_NAME, PatchStep.APP_NAME, PatchStep.DEBUGGABLE, PatchStep.ICON),
+        listOf(
+            PatchStep.HUECORD,
+            PatchStep.PACKAGE_NAME,
+            PatchStep.APP_NAME,
+            PatchStep.DEBUGGABLE,
+            PatchStep.ICON,
+            PatchStep.DISCORD_ICON,
+        ),
     )
 
     @Test

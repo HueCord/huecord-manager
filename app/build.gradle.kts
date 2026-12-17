@@ -32,8 +32,7 @@ android {
         buildConfigField("String", "DONATE_LINK", "\"https://zpaysolution.com/donate/darkmode\"")
         buildConfigField("String", "MODDED_APP_PACKAGE_NAME", "\"app.huecord\"")
         buildConfigField("int", "MODDED_APP_ICON", "0xFF8B5CF6")
-        buildConfigField("int", "MODDED_APP_ICON_ALPHA", "0xFFFBB33C")
-        buildConfigField("int", "MODDED_APP_ICON_OTHER", "0xFFD3575E")
+        buildConfigField("int", "DISCORD_APP_ICON", "0xFF5865F2")
 
         buildConfigField("String", "GIT_BRANCH", "\"${getCurrentBranch()}\"")
         buildConfigField("String", "GIT_COMMIT", "\"${getLatestCommit()}\"")

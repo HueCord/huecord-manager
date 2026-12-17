@@ -8,7 +8,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
@@ -16,24 +15,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.R
-import app.huecord.manager.domain.manager.BundleManager
 import app.huecord.manager.domain.manager.PreferenceManager
-import app.huecord.manager.utils.DiscordVersion
 import org.koin.androidx.compose.get
 
 @Composable
 fun ThemePreview(colorScheme: ColorScheme, modifier: Modifier = Modifier) {
     val prefs: PreferenceManager = get()
-    val bundleManager: BundleManager = get()
     val light = colorScheme.background.luminance() > 0.5f
     val layerModifier = Modifier.height(300.dp)
-    val iconColor = remember(prefs.patchIcon, bundleManager.discordVersion) {
-        when {
-            prefs.patchIcon -> Color(BuildConfig.MODDED_APP_ICON)
-            bundleManager.discordVersion?.type == DiscordVersion.Type.ALPHA -> Color(BuildConfig.MODDED_APP_ICON_ALPHA)
-            else -> Color(BuildConfig.MODDED_APP_ICON_OTHER)
-        }
-    }
+    val iconColor = Color(if (prefs.patchIcon) BuildConfig.MODDED_APP_ICON else BuildConfig.DISCORD_APP_ICON)
 
     Box(
         modifier = modifier,

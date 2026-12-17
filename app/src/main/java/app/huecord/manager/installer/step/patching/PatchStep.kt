@@ -70,7 +70,7 @@ class PatchStep(private val outputDir: File) : Step() {
 
     private fun selection(module: File) = PatchSelection(
         enable = listOfNotNull(DEBUGGABLE.takeIf { preferences.debuggable }),
-        disable = listOfNotNull(ICON.takeUnless { preferences.patchIcon }),
+        disable = disabledIcons(preferences.patchIcon),
         options = mapOf(
             HUECORD to mapOf("module" to OptionValue.Path(module.absolutePath)),
             PACKAGE_NAME to mapOf(
@@ -110,5 +110,8 @@ class PatchStep(private val outputDir: File) : Step() {
         const val APP_NAME = "$PATCHES.changeAppName"
         const val DEBUGGABLE = "$PATCHES.enableDebugging"
         const val ICON = "$PATCHES.huecordIcon"
+        const val DISCORD_ICON = "$PATCHES.discordIcon"
+
+        fun disabledIcons(patchIcon: Boolean) = listOf(if (patchIcon) DISCORD_ICON else ICON)
     }
 }
