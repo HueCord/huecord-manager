@@ -14,6 +14,7 @@ import app.huecord.manager.installer.step.Step
 import app.huecord.manager.installer.step.StepGroup
 import app.huecord.manager.installer.step.StepRunner
 import app.huecord.manager.installer.step.StepStatus
+import app.huecord.manager.utils.isValidApk
 import app.huecord.manager.utils.mainThread
 import app.huecord.manager.utils.showToast
 import kotlinx.coroutines.CancellationException
@@ -42,115 +43,58 @@ abstract class DownloadStep : Step() {
     var cached by mutableStateOf(false)
         private set
 
-    suspend fun download(downloadUrl: String, destination: File, runner: StepRunner): Boolean {
-        val fileName = destination.name
-        var lastLoggedPercentage = -1
-        val logIncrement = 10
-
-        runner.logger.i("Baixando $fileName de $downloadUrl")
-
-        val result = downloadManager.download(downloadUrl, destination) { newProgress ->
-            progress = newProgress
-
-            if (newProgress != null) {
-                val currentPercentage = (newProgress * 100f).roundToInt()
-                if (currentPercentage > lastLoggedPercentage && (currentPercentage % logIncrement == 0)) {
-                    lastLoggedPercentage = currentPercentage
-                    runner.logger.d("Progresso do download de $fileName: $currentPercentage%")
-                }
-            }
-        }
-
-        when (result) {
-            is DownloadResult.Success -> {
-                return true
-            }
-
-            is DownloadResult.Error -> {
-                runner.logger.e("O servidor atual ${preferenceManager.mirror.name} falhou: ${result.debugReason}")
-                return false
-            }
-
-            is DownloadResult.Cancelled -> {
-                status = StepStatus.UNSUCCESSFUL
-                if (destination.delete()) {
-                    runner.logger.i("$fileName foi excluído do cache por causa do cancelamento")
-                }
-                throw CancellationException("Download de $fileName cancelado")
-            }
-        }
-    }
-
-    open suspend fun verify() {
-        if (!destination.exists()) {
-            error("O arquivo baixado não existe: ${destination.absolutePath}")
-        }
-
-        if (destination.length() <= 0) {
-            error("O arquivo baixado está vazio: ${destination.absolutePath}")
-        }
+    open suspend fun sources(): List<String> {
+        val path = downloadMirrorUrlPath ?: return listOfNotNull(downloadFullUrl)
+        val preferred = preferenceManager.mirror
+        return (listOf(preferred) + (Mirror.entries - preferred)).map { it.baseUrl + path }
     }
 
     override suspend fun run(runner: StepRunner) {
         val fileName = destination.name
         runner.logger.i("Verificando se $fileName está em cache")
         if (destination.exists()) {
-            runner.logger.i("Verificando se $fileName não está vazio")
-            if (destination.length() > 0) {
+            if (isValidApk(destination)) {
                 runner.logger.i("$fileName está em cache")
                 cached = true
-
                 runner.logger.i("Movendo $fileName para o diretório de trabalho")
                 destination.copyTo(workingCopy, true)
-
                 status = StepStatus.SUCCESSFUL
                 return
             }
 
-            runner.logger.i("Excluindo o arquivo vazio: $fileName")
+            runner.logger.w("$fileName em cache está corrompido, baixando de novo")
             destination.delete()
         }
 
-        runner.logger.i("$fileName não está em cache corretamente, baixando agora")
+        val urls = sources()
+        var lastLoggedPercentage = -1
+        runner.logger.i("Baixando $fileName de ${urls.joinToString()}")
 
-        var downloadUrl = if (downloadMirrorUrlPath != null) {
-            preferenceManager.mirror.baseUrl + downloadMirrorUrlPath
-        } else {
-            downloadFullUrl
+        val result = downloadManager.download(urls, destination, ::isValidApk) { newProgress ->
+            progress = newProgress
+            val percentage = newProgress?.let { (it * 100f).roundToInt() } ?: return@download
+            if (percentage > lastLoggedPercentage && percentage % 10 == 0) {
+                lastLoggedPercentage = percentage
+                runner.logger.d("Progresso do download de $fileName: $percentage%")
+            }
         }
 
-        var successfulDownload = download(downloadUrl!!, destination, runner)
+        when (result) {
+            DownloadResult.Success -> runner.logger.i("$fileName baixado com sucesso")
 
-        if (!successfulDownload && downloadMirrorUrlPath != null) {
-            for (mirror in Mirror.entries - preferenceManager.mirror) {
-                downloadUrl = mirror.baseUrl + downloadMirrorUrlPath
-                runner.logger.i("Tentando o servidor: ${mirror.name}")
-
-                if (download(downloadUrl, destination, runner)) {
-                    preferenceManager.mirror = mirror
-                    successfulDownload = true
-                    break
+            is DownloadResult.Error -> {
+                runner.logger.e("Não foi possível baixar $fileName: ${result.debugReason}")
+                mainThread {
+                    context.showToast(R.string.msg_download_failed)
+                    runner.downloadErrored = true
                 }
+                error("Não foi possível baixar $fileName. Verifique a internet e tente de novo.")
             }
-        }
 
-        if (!successfulDownload) {
-            mainThread {
-                context.showToast(R.string.msg_download_failed)
-                runner.downloadErrored = true
+            DownloadResult.Cancelled -> {
+                status = StepStatus.UNSUCCESSFUL
+                throw CancellationException("Download de $fileName cancelado")
             }
-            throw Error("Não foi possível baixar $fileName de nenhum servidor.")
-        }
-
-        try {
-            runner.logger.i("Verificando o arquivo baixado")
-            verify()
-            runner.logger.i("$fileName baixado com sucesso")
-        } catch (t: Throwable) {
-            mainThread {
-                context.showToast(R.string.msg_download_verify_failed)
-            }
-            throw t
         }
 
         runner.logger.i("Movendo $fileName para o diretório de trabalho")

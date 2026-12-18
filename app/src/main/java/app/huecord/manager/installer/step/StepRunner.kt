@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.domain.manager.PathManager
 import app.huecord.manager.domain.manager.PreferenceManager
+import app.huecord.manager.installer.InstallLock
 import app.huecord.manager.installer.step.download.DownloadBaseStep
 import app.huecord.manager.installer.step.download.DownloadLangStep
 import app.huecord.manager.installer.step.download.DownloadLibsStep
@@ -18,9 +19,12 @@ import app.huecord.manager.installer.step.patching.PatchStep
 import app.huecord.manager.installer.util.LogEntry
 import app.huecord.manager.installer.util.Logger
 import app.huecord.manager.utils.DiscordVersion
+import app.huecord.manager.utils.REQUIRED_FREE_BYTES
+import app.huecord.manager.utils.hasRoomFor
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.withLock
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -50,9 +54,9 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
 
     private val discordDir = paths.discordDownloads(discordVersion.toVersionCode())
 
-    private val patchedDir = paths.patchedDir.also { it.deleteRecursively() }
+    private val patchedDir = paths.patchedDir
 
-    private val signedDir = paths.signedDir.also { it.deleteRecursively() }
+    private val signedDir = paths.signedDir
 
     var currentStep by mutableStateOf<Step?>(null)
         private set
@@ -61,6 +65,9 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
         private set
 
     var downloadErrored by mutableStateOf<Boolean>(false)
+
+    var failure by mutableStateOf<String?>(null)
+        private set
 
     val steps: ImmutableList<Step> = buildList {
         add(DownloadBaseStep(discordDir, patchedDir, discordVersion.toVersionCode()))
@@ -87,17 +94,30 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
         return step
     }
 
-    suspend fun runAll(): Throwable? {
+    suspend fun runAll(): Throwable? = InstallLock.mutex.withLock {
+        patchedDir.deleteRecursively()
+        signedDir.deleteRecursively()
+
+        if (!hasRoomFor(paths.freeBytes())) {
+            val error = IllegalStateException(
+                "Não há espaço livre suficiente. Libere pelo menos ${REQUIRED_FREE_BYTES / 1_048_576} MB e tente de novo.",
+            )
+            logger.e(error.message)
+            failure = error.message
+            completed = true
+            return@withLock error
+        }
+
         for ((index, step) in steps.withIndex()) {
-            if (completed) return null
+            if (completed) return@withLock null
 
             currentStep = step
             val error = step.runCatching(this)
             if (error != null) {
                 logger.e("Falha em ${step::class.simpleName}", error)
-
+                failure = error.message ?: error::class.simpleName
                 completed = true
-                return error
+                return@withLock error
             }
 
             val groupEnds = steps.getOrNull(index + 1)?.group != step.group
@@ -108,6 +128,6 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
         }
 
         completed = true
-        return null
+        null
     }
 }

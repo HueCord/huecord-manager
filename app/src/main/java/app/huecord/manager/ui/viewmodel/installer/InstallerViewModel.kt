@@ -11,6 +11,7 @@ import app.huecord.manager.BuildConfig
 import app.huecord.manager.R
 import app.huecord.manager.domain.manager.InstallManager
 import app.huecord.manager.domain.manager.PathManager
+import app.huecord.manager.installer.InstallForegroundService
 import app.huecord.manager.installer.step.Step
 import app.huecord.manager.installer.step.StepGroup
 import app.huecord.manager.installer.step.StepRunner
@@ -57,8 +58,13 @@ class InstallerViewModel(
             return@launch
         }
 
-        withContext(Dispatchers.IO) {
-            runner.runAll()
+        InstallForegroundService.start(context)
+        try {
+            withContext(Dispatchers.IO) {
+                runner.runAll()
+            }
+        } finally {
+            InstallForegroundService.stop(context)
         }
     }
 
@@ -95,12 +101,7 @@ class InstallerViewModel(
     }
 
     fun launchMod() {
-        installManager.current?.let {
-            val intent = context.packageManager.getLaunchIntentForPackage(it.packageName)?.apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(intent)
-        }
+        installManager.launch()
     }
 
     fun cancelInstall() {

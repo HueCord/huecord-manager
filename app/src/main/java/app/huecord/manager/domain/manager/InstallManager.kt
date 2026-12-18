@@ -1,7 +1,5 @@
 package app.huecord.manager.domain.manager
 
-import android.annotation.SuppressLint
-import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageInfo
@@ -11,7 +9,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.huecord.manager.BuildConfig
-import app.huecord.manager.installer.session.InstallService
+import app.huecord.manager.R
+import app.huecord.manager.installer.session.InstallResultReceiver
+import app.huecord.manager.utils.showToast
 
 class InstallManager(private val context: Context, private val prefs: PreferenceManager) {
 
@@ -45,22 +45,22 @@ class InstallManager(private val context: Context, private val prefs: Preference
         }
     }
 
+    fun launch() {
+        getInstalled()
+        val intent = current?.let { context.packageManager.getLaunchIntentForPackage(it.packageName) }
+        if (intent == null) {
+            context.showToast(R.string.msg_launch_failed)
+            return
+        }
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            .onFailure { context.showToast(R.string.msg_launch_failed) }
+    }
+
     fun uninstall() {
         current?.let {
-            val callbackIntent = Intent(context, InstallService::class.java).apply {
-                action = "huecord.actions.ACTION_UNINSTALL"
-            }
-
-            @SuppressLint("UnspecifiedImmutableFlag")
-            val contentIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                PendingIntent.getService(context, 0, callbackIntent, PendingIntent.FLAG_MUTABLE)
-            } else {
-                PendingIntent.getService(context, 0, callbackIntent, 0)
-            }
-
             context.packageManager.packageInstaller.uninstall(
                 it.packageName,
-                contentIntent.intentSender,
+                InstallResultReceiver.callback(context, InstallResultReceiver.ACTION_UNINSTALL, 0).intentSender,
             )
         }
     }

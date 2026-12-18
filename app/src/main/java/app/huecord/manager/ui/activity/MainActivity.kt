@@ -1,48 +1,90 @@
 package app.huecord.manager.ui.activity
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.app.ActivityCompat
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import app.huecord.manager.R
+import app.huecord.manager.installer.InstallPrompts
 import app.huecord.manager.ui.screen.home.HomeScreen
 import app.huecord.manager.ui.screen.installer.InstallerScreen
 import app.huecord.manager.ui.theme.HueCordManagerTheme
 import app.huecord.manager.utils.DiscordVersion
 import app.huecord.manager.utils.Intents
+import app.huecord.manager.utils.showToast
+import cafe.adriel.voyager.core.screen.Screen
 import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.transitions.SlideTransition
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
+
+    private var navigator: Navigator? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        val version = intent.getStringExtra(Intents.Extras.VERSION)
 
-        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(
-                this,
-                arrayOf("android.permission.POST_NOTIFICATIONS"),
-                0,
-            )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         }
 
-        val screen = if (intent.action == Intents.Actions.INSTALL && version != null) {
-            InstallerScreen(DiscordVersion.fromVersionCode(version)!!)
-        } else {
-            HomeScreen()
-        }
+        val screen = installScreenOf(intent) ?: HomeScreen()
 
         setContent {
             HueCordManagerTheme {
                 Navigator(screen) {
+                    navigator = it
                     SlideTransition(it)
                 }
             }
         }
+
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.RESUMED) {
+                InstallPrompts.pending.filterNotNull().collect { openPrompt() }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        InstallPrompts.resumed = true
+    }
+
+    override fun onPause() {
+        InstallPrompts.resumed = false
+        super.onPause()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        installScreenOf(intent)?.let { screen -> navigator?.push(screen) }
+    }
+
+    private fun openPrompt() {
+        val prompt = InstallPrompts.take(this) ?: return
+        runCatching { startActivity(prompt) }.onFailure {
+            showToast(R.string.install_fail_permission, short = false)
+        }
+    }
+
+    private fun installScreenOf(intent: Intent?): Screen? {
+        if (intent?.action != Intents.Actions.INSTALL) return null
+        val version = intent.getStringExtra(Intents.Extras.VERSION) ?: return null
+        return DiscordVersion.fromVersionCode(version)?.let(::InstallerScreen)
     }
 }

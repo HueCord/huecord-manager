@@ -10,7 +10,7 @@ import org.koin.dsl.module
 
 val managerModule = module {
     singleOf(::PathManager)
-    singleOf(::DownloadManager)
+    single { DownloadManager(get()) }
     singleOf(::PreferenceManager)
     singleOf(::InstallManager)
     singleOf(::BundleManager)

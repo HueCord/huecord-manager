@@ -40,12 +40,22 @@
     <string name="installer_success">Instalado com sucesso</string>
     <string name="installer_aborted">Instalação cancelada</string>
 
-    <string name="install_fail_generic">Não foi possível instalar: motivo desconhecido</string>
-    <string name="install_fail_blocked">A instalação foi bloqueada</string>
-    <string name="install_fail_invalid">Um ou mais APKs são inválidos ou estão corrompidos</string>
-    <string name="install_fail_conflict">Conflito com um app já instalado, geralmente por causa de assinaturas diferentes</string>
-    <string name="install_fail_storage">Não há armazenamento disponível suficiente para instalar</string>
+    <string name="install_fail_generic">Não foi possível instalar o HueCord</string>
+    <string name="install_fail_blocked">O Android bloqueou a instalação. Na Samsung, desligue o Bloqueador automático em Configurações › Segurança; nos outros celulares, permita que o HueCord Manager instale apps</string>
+    <string name="install_fail_invalid">Os APKs gerados estão corrompidos. Toque em Limpar cache e tente de novo</string>
+    <string name="install_fail_conflict">Já existe um HueCord instalado com outra assinatura. Desinstale o HueCord atual e tente de novo</string>
+    <string name="install_fail_storage">Não há espaço livre suficiente para instalar</string>
     <string name="install_fail_incompatible">O app não é compatível com este dispositivo</string>
+    <string name="install_fail_permission">Permita que o HueCord Manager instale apps e tente de novo</string>
+    <string name="install_fail_no_response">O Android não respondeu à instalação. Tente de novo</string>
+    <string name="install_prompt_title">Toque para instalar o HueCord</string>
+    <string name="install_prompt_text">A instalação está esperando a sua confirmação</string>
+    <string name="install_channel">Instalação</string>
+    <string name="msg_launch_failed">Não foi possível abrir o HueCord. Ele está instalado?</string>
+    <string name="install_running_title">Instalando o HueCord</string>
+    <string name="install_running_text">Pode usar outros apps, a instalação continua</string>
+    <string name="install_failed_title">A instalação falhou</string>
+    <string name="action_try_again_install">Tentar de novo</string>
     <string name="install_fail_timeout">O tempo da instalação se esgotou</string>
 
     <string name="status_ongoing">Em andamento</string>

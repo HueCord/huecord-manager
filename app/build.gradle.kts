@@ -113,6 +113,7 @@ composeCompiler {
 dependencies {
     implementation(platform(libs.compose.bom))
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
 
     implementation(libs.bundles.accompanist)
     implementation(libs.bundles.androidx)

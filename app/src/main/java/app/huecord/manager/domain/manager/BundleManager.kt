@@ -7,8 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.domain.repository.RestRepository
-import app.huecord.manager.network.dto.Release
 import app.huecord.manager.utils.DiscordVersion
+import app.huecord.manager.utils.bundleSources
 import app.huecord.manager.utils.deviceAbis
 import app.reseam.sdk.Compatibility
 import app.reseam.sdk.InspectRequest
@@ -61,10 +61,11 @@ class BundleManager(
             return read(file, release = null)
         }
 
-        val release = repo.getLatestRelease(BuildConfig.REPO, listOf(BUNDLE_ASSET))
-        if (release == null || (release.tagName == prefs.moduleVersion && file.exists())) return cached()
-        return runCatching { download(release) }.getOrElse { error ->
-            Log.w(TAG, "Can't use HueCord ${release.tagName}", error)
+        val tag = repo.getLatestRelease(BuildConfig.REPO, listOf(BUNDLE_ASSET))?.tagName
+            ?: repo.getMirrorTag(BuildConfig.REPO)
+        if (tag == null || (tag == prefs.moduleVersion && file.exists())) return cached()
+        return runCatching { download(tag) }.getOrElse { error ->
+            Log.w(TAG, "Can't use HueCord $tag", error)
             runCatching { cached() }.getOrNull() ?: throw error
         }
     }
@@ -74,20 +75,18 @@ class BundleManager(
         return read(file, prefs.moduleVersion)
     }
 
-    private suspend fun download(release: Release): PatchBundle {
-        val url = release.assets.find { it.name == BUNDLE_ASSET }?.browserDownloadUrl
-            ?: error("O HueCord ${release.tagName} não tem pacote de patches")
+    private suspend fun download(tag: String): PatchBundle {
         val download = file.resolveSibling("$BUNDLE_ASSET.download")
         try {
-            when (val result = downloadManager.download(url, download) {}) {
+            when (val result = downloadManager.download(bundleSources(BuildConfig.REPO, tag), download)) {
                 is DownloadResult.Error -> error("Não foi possível baixar os patches do HueCord: ${result.debugReason}")
                 DownloadResult.Cancelled -> error("O download dos patches do HueCord foi cancelado")
                 DownloadResult.Success -> {}
             }
-            val bundle = read(download, release.tagName)
+            val bundle = read(download, tag)
             download.copyTo(file, overwrite = true)
             paths.moduleApk.delete()
-            prefs.moduleVersion = release.tagName
+            prefs.moduleVersion = tag
             return bundle.copy(file = file)
         } finally {
             download.delete()
@@ -146,7 +145,4 @@ class BundleManager(
 
 data class PatchBundle(val file: File, val signer: String, val release: String?, val discordVersion: DiscordVersion) {
     val custom get() = release == null
-
-    val moduleUrl get() = "https://github.com/${BuildConfig.REPO}/releases/" +
-        (release?.let { "download/$it" } ?: "latest/download") + "/${BundleManager.MODULE_ASSET}"
 }

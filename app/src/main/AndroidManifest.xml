@@ -3,6 +3,9 @@
           xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
@@ -51,22 +54,17 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
             <intent-filter>
-                <action android:name="app.huecord.actions.INSTALL"/>
+                <action android:name="${applicationId}.intents.actions.INSTALL"/>
                 <category android:name="android.intent.category.OPENABLE"/>
             </intent-filter>
         </activity>
 
-        <service android:name=".installer.session.InstallService"/>
+        <service android:name=".installer.InstallForegroundService"
+                 android:exported="false"
+                 android:foregroundServiceType="dataSync"/>
 
-        <receiver android:name=".domain.receiver.InstallReceiver"
-                  android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.PACKAGE_ADDED"/>
-                <action android:name="android.intent.action.PACKAGE_REMOVED"/>
-                <action android:name="android.intent.action.PACKAGE_CHANGED"/>
-                <data android:scheme="package"/>
-            </intent-filter>
-        </receiver>
+        <receiver android:name=".installer.session.InstallResultReceiver"
+                  android:exported="false"/>
 
         <receiver android:name=".updatechecker.reciever.UpdateBroadcastReceiver" android:exported="false"/>
 

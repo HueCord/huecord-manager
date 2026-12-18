@@ -8,8 +8,11 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
+import okhttp3.Dns
 import org.koin.core.module.dsl.singleOf
 import org.koin.dsl.module
+import java.net.Inet6Address
+import java.net.InetAddress
 
 val httpModule = module {
 
@@ -19,6 +22,13 @@ val httpModule = module {
     }
 
     fun provideHttpClient(json: Json) = HttpClient(OkHttp) {
+        engine {
+            config {
+                dns(Ipv4First)
+                retryOnConnectionFailure(true)
+            }
+        }
+
         install(ContentNegotiation) {
             json(json)
         }
@@ -33,4 +43,9 @@ val httpModule = module {
     singleOf(::provideHttpClient)
     singleOf(::HttpService)
     singleOf(::RestService)
+}
+
+private object Ipv4First : Dns {
+    override fun lookup(hostname: String): List<InetAddress> =
+        Dns.SYSTEM.lookup(hostname).sortedBy { it is Inet6Address }
 }

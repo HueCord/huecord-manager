@@ -36,6 +36,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.paging.compose.collectAsLazyPagingItems
 import app.huecord.manager.BuildConfig
 import app.huecord.manager.R
@@ -46,7 +48,6 @@ import app.huecord.manager.ui.screen.settings.SettingsScreen
 import app.huecord.manager.ui.viewmodel.home.HomeViewModel
 import app.huecord.manager.ui.widgets.AppIcon
 import app.huecord.manager.ui.widgets.dialog.BatteryOptimizationDialog
-import app.huecord.manager.ui.widgets.dialog.StoragePermissionsDialog
 import app.huecord.manager.ui.widgets.home.CommitList
 import app.huecord.manager.ui.widgets.updater.UpdateDialog
 import app.huecord.manager.utils.Constants
@@ -66,13 +67,15 @@ class HomeScreen : Screen {
         val prefs: PreferenceManager = get()
         val viewModel: HomeViewModel = getScreenModel()
 
-        val currentVersion = remember {
-            DiscordVersion.fromVersionCode(viewModel.installManager.current?.versionCode.toString())
+        LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { viewModel.refreshInstalled() }
+
+        val installed = viewModel.installManager.current
+        val currentVersion = remember(installed) {
+            installed?.let { DiscordVersion.fromVersionCode(it.versionCode.toString()) }
         }
 
         val targetVersion = viewModel.bundleManager.discordVersion
 
-        StoragePermissionsDialog()
         BatteryOptimizationDialog()
 
         if (

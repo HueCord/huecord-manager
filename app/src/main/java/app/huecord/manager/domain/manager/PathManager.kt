@@ -21,6 +21,8 @@ class PathManager(private val context: Context) {
 
     fun discordDownloads(versionCode: String) = discordDownloadsDir.resolve(versionCode)
 
+    fun freeBytes(): Long = context.filesDir.usableSpace
+
     fun clearCache() {
         for (dir in listOfNotNull(patchingDir, updateApk, context.externalCacheDir)) dir.deleteRecursively()
     }

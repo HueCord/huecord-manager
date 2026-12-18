@@ -21,18 +21,26 @@ import app.huecord.manager.domain.manager.InstallMethod
 import app.huecord.manager.domain.manager.PathManager
 import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.domain.repository.RestRepository
+import app.huecord.manager.installer.InstallOutcome
 import app.huecord.manager.installer.Installer
 import app.huecord.manager.installer.session.SessionInstaller
 import app.huecord.manager.installer.shizuku.ShizukuInstaller
 import app.huecord.manager.installer.shizuku.ShizukuPermissions
 import app.huecord.manager.network.dto.Release
+import app.huecord.manager.network.utils.CommitCache
 import app.huecord.manager.network.utils.CommitsPagingSource
 import app.huecord.manager.utils.DiscordVersion
 import app.huecord.manager.utils.isMiui
+import app.huecord.manager.utils.isNewer
+import app.huecord.manager.utils.isValidApk
 import app.huecord.manager.utils.showToast
+import app.huecord.manager.utils.staleDownloads
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.Json
 
 class HomeViewModel(
     private val repo: RestRepository,
@@ -50,9 +58,10 @@ class HomeViewModel(
     private var updateDownloadUrl by mutableStateOf<String?>(null)
     var showUpdateDialog by mutableStateOf(false)
     var isUpdating by mutableStateOf(false)
-    val commits = Pager(PagingConfig(pageSize = 30)) { CommitsPagingSource(repo) }.flow.cachedIn(
-        screenModelScope,
-    )
+    private val commitCache = CommitCache(context.filesDir.resolve("commits.json"), Json { ignoreUnknownKeys = true })
+    val commits = Pager(PagingConfig(pageSize = 30, initialLoadSize = 30)) { CommitsPagingSource(repo, commitCache) }
+        .flow
+        .cachedIn(screenModelScope)
 
     init {
         screenModelScope.launch {
@@ -62,12 +71,11 @@ class HomeViewModel(
     }
 
     fun launchMod() {
-        installManager.current?.let {
-            val intent = context.packageManager.getLaunchIntentForPackage(it.packageName)?.apply {
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            }
-            context.startActivity(intent)
-        }
+        installManager.launch()
+    }
+
+    fun refreshInstalled() {
+        installManager.getInstalled()
     }
 
     fun uninstallMod() {
@@ -89,7 +97,10 @@ class HomeViewModel(
             DiscordVersion.fromVersionCode(installManager.current?.versionCode.toString()) ?: return
         val targetVersion = bundleManager.discordVersion ?: return
 
-        if (targetVersion > currentVersion) paths.discordDownloadsDir.deleteRecursively()
+        if (targetVersion > currentVersion) {
+            val dirs = paths.discordDownloadsDir.listFiles()?.toList().orEmpty()
+            staleDownloads(dirs, keep = targetVersion.toVersionCode()).forEach { it.deleteRecursively() }
+        }
     }
 
     private fun checkForUpdate() {
@@ -97,43 +108,50 @@ class HomeViewModel(
             release = repo.getLatestRelease(MANAGER_REPO, listOf(MANAGER_ASSET))
             release?.let {
                 updateDownloadUrl = it.assets.single().browserDownloadUrl
-                showUpdateDialog = it.tagName.removePrefix("v") != BuildConfig.VERSION_NAME
+                showUpdateDialog = isNewer(it.tagName, BuildConfig.VERSION_NAME)
             }
         }
     }
 
     fun downloadAndInstallUpdate(onProgressUpdate: (Float?) -> Unit) {
+        val url = updateDownloadUrl ?: return
         screenModelScope.launch {
-            val update = paths.updateApk
-            if (update.exists()) update.delete()
             isUpdating = true
-            val downloadResult =
-                downloadManager.downloadUpdate(updateDownloadUrl!!, update, onProgressUpdate)
+            val outcome = runCatching {
+                withContext(Dispatchers.IO) {
+                    val update = paths.updateApk
+                    update.delete()
+                    val download = downloadManager.download(listOf(url), update, ::isValidApk, onProgressUpdate)
+                    when (download) {
+                        DownloadResult.Success -> {}
+
+                        DownloadResult.Cancelled -> return@withContext InstallOutcome.Aborted
+
+                        is DownloadResult.Error -> {
+                            Log.e("HomeViewModel", "Download failed: ${download.debugReason}")
+                            return@withContext InstallOutcome.Failure(
+                                R.string.msg_download_failed,
+                                download.debugReason,
+                            )
+                        }
+                    }
+
+                    val installer: Installer = if (prefs.installMethod == InstallMethod.SHIZUKU &&
+                        ShizukuPermissions.waitShizukuPermissions()
+                    ) {
+                        ShizukuInstaller(context)
+                    } else {
+                        SessionInstaller(context)
+                    }
+                    installer.installApks(silent = !isMiui, update)
+                }
+            }.getOrElse { InstallOutcome.Failure(R.string.install_fail_generic, it.message) }
             isUpdating = false
 
-            if (downloadResult !is DownloadResult.Success) {
-                if (downloadResult is DownloadResult.Error) {
-                    Log.e("HomeViewModel", "Download failed: ${downloadResult.debugReason}")
-                    context.showToast(R.string.msg_download_failed)
-                }
-                return@launch
+            when (outcome) {
+                InstallOutcome.Success, InstallOutcome.Aborted -> {}
+                is InstallOutcome.Failure -> context.showToast(outcome.messageRes, short = false)
             }
-
-            val installMethod = if (prefs.installMethod == InstallMethod.SHIZUKU &&
-                !ShizukuPermissions.waitShizukuPermissions()
-            ) {
-                context.showToast(R.string.msg_shizuku_denied)
-                InstallMethod.DEFAULT
-            } else {
-                prefs.installMethod
-            }
-
-            val installer: Installer = when (installMethod) {
-                InstallMethod.DEFAULT -> SessionInstaller(context)
-                InstallMethod.SHIZUKU -> ShizukuInstaller(context)
-            }
-
-            installer.installApks(silent = !isMiui, update)
         }
     }
 

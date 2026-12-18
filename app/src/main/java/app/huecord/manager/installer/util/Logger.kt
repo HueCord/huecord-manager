@@ -2,11 +2,12 @@ package app.huecord.manager.installer.util
 
 import android.util.Log
 import androidx.compose.runtime.Stable
+import java.util.concurrent.CopyOnWriteArrayList
 
 @Stable
 class Logger(private val tag: String) {
 
-    val logs = mutableListOf<LogEntry>()
+    val logs: MutableList<LogEntry> = CopyOnWriteArrayList()
 
     fun d(msg: String?) {
         log(msg, LogEntry.Level.DEBUG)

@@ -16,10 +16,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Article
 import androidx.compose.material3.Button
+import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -144,13 +146,41 @@ class InstallerScreen(val version: DiscordVersion) : Screen {
                 if (viewModel.runner.completed) {
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    val installSuccessful = viewModel.runner.currentStep?.status == StepStatus.SUCCESSFUL
+                    val failure = viewModel.runner.failure
+                    val installSuccessful =
+                        failure == null && viewModel.runner.currentStep?.status == StepStatus.SUCCESSFUL
                     if (installSuccessful) {
                         Button(
                             onClick = { viewModel.launchMod() },
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.action_launch))
+                        }
+                    } else {
+                        ElevatedCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(16.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.install_failed_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                                failure?.let { Text(text = it, style = MaterialTheme.typography.bodyMedium) }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
+
+                        Button(
+                            onClick = {
+                                viewModel.cancelInstall()
+                                nav.replace(InstallerScreen(version))
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.action_try_again_install))
                         }
                     }
 
@@ -162,7 +192,7 @@ class InstallerScreen(val version: DiscordVersion) : Screen {
                             .fillMaxWidth(),
                     ) {
                         FilledTonalButton(
-                            onClick = { viewModel.shareLogs(activity!!) },
+                            onClick = { activity?.let(viewModel::shareLogs) },
                             modifier = Modifier.weight(1f),
                         ) {
                             Text(stringResource(R.string.action_share_logs))
