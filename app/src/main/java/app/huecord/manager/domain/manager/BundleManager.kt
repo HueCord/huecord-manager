@@ -78,10 +78,16 @@ class BundleManager(
     private suspend fun download(tag: String): PatchBundle {
         val download = file.resolveSibling("$BUNDLE_ASSET.download")
         try {
-            when (val result = downloadManager.download(bundleSources(BuildConfig.REPO, tag), download)) {
+            when (
+                val result = downloadManager.download(
+                    bundleSources(BuildConfig.REPO, tag),
+                    download,
+                    validate = { runCatching { read(it, tag) }.isSuccess },
+                )
+            ) {
                 is DownloadResult.Error -> error("Não foi possível baixar os patches do HueCord: ${result.debugReason}")
                 DownloadResult.Cancelled -> error("O download dos patches do HueCord foi cancelado")
-                DownloadResult.Success -> {}
+                is DownloadResult.Success -> {}
             }
             val bundle = read(download, tag)
             download.copyTo(file, overwrite = true)

@@ -11,6 +11,7 @@ import app.huecord.manager.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.concurrent.atomic.AtomicInteger
 
 object InstallPrompts {
 
@@ -23,16 +24,34 @@ object InstallPrompts {
     @Volatile
     var resumed = false
 
+    @Volatile
+    private var opened = false
+
+    private val returnCount = AtomicInteger()
+
+    val returns: Int get() = returnCount.get()
+
+    fun onActivityResuming() {
+        if (opened) {
+            opened = false
+            returnCount.incrementAndGet()
+        }
+    }
+
+    fun clear(context: Context) {
+        current.value = null
+        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+    }
+
     fun show(context: Context, intent: Intent) {
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         current.value = intent
         if (!resumed) notify(context)
     }
 
     fun take(context: Context): Intent? {
         val intent = current.value ?: return null
-        current.value = null
-        NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
+        clear(context)
+        opened = true
         return intent
     }
 

@@ -35,52 +35,80 @@ class DownloadManager(
     ): DownloadResult = withContext(Dispatchers.IO) {
         onProgressUpdate(null)
         out.parentFile?.mkdirs()
-        val temp = out.resolveSibling("${out.name}.tmp")
-        val reasons = mutableListOf<String>()
+        val temps = urls.indices.map { out.resolveSibling("${out.name}.$it.tmp") }
+        temps.forEach { it.delete() }
+        val dead = mutableSetOf<Int>()
+        var reason = "Nenhum endereço para baixar"
 
         try {
-            for (url in urls) {
-                temp.delete()
-                for (attempt in 0..retryDelays.size) {
-                    if (attempt > 0) delay(retryDelays[attempt - 1])
-                    val reason = attempt(url, temp, onProgressUpdate) ?: run {
-                        if (!validate(temp)) {
-                            temp.delete()
-                            "O arquivo baixado de $url está corrompido"
-                        } else {
+            for (round in 0..retryDelays.size) {
+                if (round > 0) delay(retryDelays[round - 1])
+                for ((index, url) in urls.withIndex()) {
+                    if (index in dead) continue
+                    val temp = temps[index]
+                    when (val result = attempt(url, temp, onProgressUpdate)) {
+                        Attempt.Done -> {
+                            if (!validate(temp)) {
+                                temp.delete()
+                                reason = "O arquivo baixado de $url está corrompido"
+                                continue
+                            }
                             out.delete()
                             if (!temp.renameTo(out)) {
                                 temp.copyTo(out, overwrite = true)
                                 temp.delete()
                             }
-                            return@withContext DownloadResult.Success
+                            return@withContext DownloadResult.Success(url)
+                        }
+
+                        is Attempt.Retry -> reason = result.reason
+
+                        is Attempt.Give -> {
+                            reason = result.reason
+                            dead += index
+                            temp.delete()
                         }
                     }
-                    reasons += reason
                 }
+                if (dead.size == urls.size) break
             }
         } catch (e: CancellationException) {
-            temp.delete()
+            temps.forEach { it.delete() }
             if (!currentCoroutineContext().isActive) return@withContext DownloadResult.Cancelled
             throw e
         }
 
-        temp.delete()
-        DownloadResult.Error(reasons.lastOrNull() ?: "Nenhum endereço para baixar")
+        temps.forEach { it.delete() }
+        DownloadResult.Error(reason)
     }
 
     suspend fun downloadUpdate(url: String, out: File, onProgressUpdate: (Float?) -> Unit) =
         download(listOf(url), out, onProgressUpdate = onProgressUpdate)
 
-    private suspend fun attempt(url: String, temp: File, onProgressUpdate: (Float?) -> Unit): String? {
+    private sealed interface Attempt {
+        data object Done : Attempt
+        data class Retry(val reason: String) : Attempt
+        data class Give(val reason: String) : Attempt
+    }
+
+    private suspend fun attempt(url: String, temp: File, onProgressUpdate: (Float?) -> Unit): Attempt {
         val offset = if (temp.exists()) temp.length() else 0L
         return try {
             httpClient.prepareGet(url) {
                 if (offset > 0) header(HttpHeaders.Range, "bytes=$offset-")
             }.execute { response ->
-                val resumed = offset > 0 && response.status == HttpStatusCode.PartialContent
-                if (!response.status.isSuccess()) return@execute "Erro HTTP ${response.status.value} em $url"
+                val status = response.status
+                if (status == HttpStatusCode.RequestedRangeNotSatisfiable) {
+                    temp.delete()
+                    return@execute Attempt.Retry("O servidor recusou a retomada de $url")
+                }
+                if (!status.isSuccess()) {
+                    val reason = "Erro HTTP ${status.value} em $url"
+                    val permanent = status.value in 400..499 && status.value != 408 && status.value != 429
+                    return@execute if (permanent) Attempt.Give(reason) else Attempt.Retry(reason)
+                }
 
+                val resumed = offset > 0 && status == HttpStatusCode.PartialContent
                 val start = if (resumed) offset else 0L
                 val total = response.contentLength()?.let { it + start }
                 val body = response.bodyAsChannel()
@@ -99,22 +127,23 @@ class DownloadManager(
                 }
 
                 when {
-                    total != null && copied != total ->
-                        "Download incompleto de $url: $copied de $total bytes"
+                    total != null && copied != total -> Attempt.Retry(
+                        "Download incompleto de $url: $copied de $total bytes",
+                    )
 
-                    copied == 0L -> "O arquivo baixado de $url está vazio"
+                    copied == 0L -> Attempt.Retry("O arquivo baixado de $url está vazio")
 
-                    else -> null
+                    else -> Attempt.Done
                 }
             }
         } catch (_: TimeoutCancellationException) {
-            "A conexão parou de responder ao baixar $url"
+            Attempt.Retry("A conexão parou de responder ao baixar $url")
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {
-            "Falha de rede em $url: ${e.message ?: e::class.simpleName}"
+            Attempt.Retry("Falha de rede em $url: ${e.message ?: e::class.simpleName}")
         } catch (e: Exception) {
-            "Falha ao baixar $url: ${e.message ?: e::class.simpleName}"
+            Attempt.Retry("Falha ao baixar $url: ${e.message ?: e::class.simpleName}")
         }
     }
 
@@ -126,7 +155,7 @@ class DownloadManager(
 }
 
 sealed interface DownloadResult {
-    data object Success : DownloadResult
+    data class Success(val source: String) : DownloadResult
     data object Cancelled : DownloadResult
     data class Error(val debugReason: String) : DownloadResult
 }

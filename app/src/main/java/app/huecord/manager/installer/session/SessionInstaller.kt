@@ -39,6 +39,7 @@ internal class SessionInstaller(private val context: Context) : Installer {
             }
         }
 
+        abandonLeftovers()
         val sessionId = packageInstaller.createSession(params)
         val result = InstallResults.register(sessionId)
 
@@ -67,6 +68,7 @@ internal class SessionInstaller(private val context: Context) : Installer {
                 ?: InstallOutcome.Failure(R.string.install_fail_no_response, null)
         } finally {
             InstallResults.forget(sessionId)
+            InstallPrompts.clear(context)
             withContext(NonCancellable) {
                 runCatching {
                     packageInstaller.getSessionInfo(sessionId)?.let { packageInstaller.abandonSession(sessionId) }
@@ -75,22 +77,38 @@ internal class SessionInstaller(private val context: Context) : Installer {
         }
     }
 
+    private fun abandonLeftovers() {
+        packageInstaller.mySessions
+            .filter { !InstallResults.isPending(it.sessionId) }
+            .forEach { runCatching { packageInstaller.abandonSession(it.sessionId) } }
+    }
+
     private suspend fun awaitInstallPermission(): Boolean {
         if (packageManager.canRequestPackageInstalls()) return true
 
+        val before = InstallPrompts.returns
         InstallPrompts.show(
             context,
             Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")),
         )
-        return withTimeoutOrNull(PERMISSION_TIMEOUT) {
-            while (!packageManager.canRequestPackageInstalls()) delay(500)
+        val granted = withTimeoutOrNull(PERMISSION_TIMEOUT) {
+            while (!packageManager.canRequestPackageInstalls()) {
+                if (InstallPrompts.returns > before) {
+                    delay(RETURN_GRACE)
+                    return@withTimeoutOrNull packageManager.canRequestPackageInstalls()
+                }
+                delay(300)
+            }
             true
         } ?: false
+        if (!granted) InstallPrompts.clear(context)
+        return granted
     }
 
     private companion object {
         const val BUFFER_SIZE = 1024 * 1024
         const val RESULT_TIMEOUT = 10 * 60 * 1000L
         const val PERMISSION_TIMEOUT = 3 * 60 * 1000L
+        const val RETURN_GRACE = 1500L
     }
 }

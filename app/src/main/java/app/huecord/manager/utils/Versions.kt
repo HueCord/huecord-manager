@@ -18,4 +18,8 @@ fun isNewer(tag: String, current: String): Boolean {
 
 const val REQUIRED_FREE_BYTES = 700L * 1024 * 1024
 
+private const val MINIMUM_FREE_BYTES = 250L * 1024 * 1024
+
+fun neededBytes(cached: Long): Long = (REQUIRED_FREE_BYTES - cached).coerceAtLeast(MINIMUM_FREE_BYTES)
+
 fun hasRoomFor(usable: Long, needed: Long = REQUIRED_FREE_BYTES) = usable >= needed

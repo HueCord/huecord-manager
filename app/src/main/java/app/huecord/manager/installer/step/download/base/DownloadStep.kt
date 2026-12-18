@@ -80,7 +80,11 @@ abstract class DownloadStep : Step() {
         }
 
         when (result) {
-            DownloadResult.Success -> runner.logger.i("$fileName baixado com sucesso")
+            is DownloadResult.Success -> {
+                runner.logger.i("$fileName baixado de ${result.source}")
+                Mirror.entries.firstOrNull { result.source.startsWith(it.baseUrl) }
+                    ?.let { preferenceManager.mirror = it }
+            }
 
             is DownloadResult.Error -> {
                 runner.logger.e("Não foi possível baixar $fileName: ${result.debugReason}")

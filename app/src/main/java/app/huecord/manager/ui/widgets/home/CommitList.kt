@@ -34,7 +34,7 @@ fun CommitList(commits: LazyPagingItems<Commit>) {
     LazyColumn {
         itemsIndexed(
             items = commits,
-            key = { _, commit -> commit.sha },
+            key = { i, commit -> "$i-${commit.sha}" },
         ) { i, commit ->
             Column {
                 Commit(commit = commit)

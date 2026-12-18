@@ -123,7 +123,7 @@ class HomeViewModel(
                     update.delete()
                     val download = downloadManager.download(listOf(url), update, ::isValidApk, onProgressUpdate)
                     when (download) {
-                        DownloadResult.Success -> {}
+                        is DownloadResult.Success -> {}
 
                         DownloadResult.Cancelled -> return@withContext InstallOutcome.Aborted
 

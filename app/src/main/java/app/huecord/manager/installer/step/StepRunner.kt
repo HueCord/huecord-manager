@@ -19,8 +19,8 @@ import app.huecord.manager.installer.step.patching.PatchStep
 import app.huecord.manager.installer.util.LogEntry
 import app.huecord.manager.installer.util.Logger
 import app.huecord.manager.utils.DiscordVersion
-import app.huecord.manager.utils.REQUIRED_FREE_BYTES
 import app.huecord.manager.utils.hasRoomFor
+import app.huecord.manager.utils.neededBytes
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.delay
@@ -98,9 +98,11 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
         patchedDir.deleteRecursively()
         signedDir.deleteRecursively()
 
-        if (!hasRoomFor(paths.freeBytes())) {
+        val cached = discordDir.walkTopDown().filter { it.isFile }.sumOf { it.length() }
+        val needed = neededBytes(cached)
+        if (!hasRoomFor(paths.freeBytes(), needed)) {
             val error = IllegalStateException(
-                "Não há espaço livre suficiente. Libere pelo menos ${REQUIRED_FREE_BYTES / 1_048_576} MB e tente de novo.",
+                "Não há espaço livre suficiente. Libere pelo menos ${needed / 1_048_576} MB e tente de novo.",
             )
             logger.e(error.message)
             failure = error.message

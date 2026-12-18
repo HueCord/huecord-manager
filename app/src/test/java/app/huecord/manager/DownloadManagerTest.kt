@@ -45,7 +45,7 @@ class DownloadManagerTest {
     fun downloadsWholeFile() = runBlocking {
         val file = out()
         val result = manager { full() }.download(listOf("https://a/f"), file)
-        assertEquals(DownloadResult.Success, result)
+        assertTrue(result is DownloadResult.Success)
         assertArrayEquals(content, file.readBytes())
     }
 
@@ -79,7 +79,7 @@ class DownloadManagerTest {
                 full()
             }
         }.download(listOf("https://a/f"), file)
-        assertEquals(DownloadResult.Success, result)
+        assertTrue(result is DownloadResult.Success)
         assertEquals(2, calls)
     }
 
@@ -89,7 +89,7 @@ class DownloadManagerTest {
         val result = manager { request ->
             if (request.url.host == "a") respondError(HttpStatusCode.ServiceUnavailable) else full()
         }.download(listOf("https://a/f", "https://b/f"), file)
-        assertEquals(DownloadResult.Success, result)
+        assertTrue(result is DownloadResult.Success)
         assertArrayEquals(content, file.readBytes())
     }
 
@@ -123,7 +123,7 @@ class DownloadManagerTest {
                 )
             }
         }.download(listOf("https://a/f"), file)
-        assertEquals(DownloadResult.Success, result)
+        assertTrue(result is DownloadResult.Success)
         assertEquals(listOf(null, "bytes=400-"), ranges)
         assertArrayEquals(content, file.readBytes())
     }
@@ -134,5 +134,35 @@ class DownloadManagerTest {
         val result = manager { full() }.download(listOf("https://a/f"), file, validate = { false })
         assertTrue(result is DownloadResult.Error)
         assertFalse(file.exists())
+    }
+
+    @Test
+    fun alternatesSourcesInsteadOfInsistingOnOne() = runBlocking {
+        val hosts = mutableListOf<String>()
+        val file = out()
+        val result = manager { request ->
+            hosts += request.url.host
+            if (request.url.host == "a") respondError(HttpStatusCode.ServiceUnavailable) else full()
+        }.download(listOf("https://a/f", "https://b/f"), file)
+        assertEquals(DownloadResult.Success("https://b/f"), result)
+        assertEquals(listOf("a", "b"), hosts)
+    }
+
+    @Test
+    fun notFoundIsNotRetried() = runBlocking {
+        val hosts = mutableListOf<String>()
+        val result = manager { request ->
+            hosts += request.url.host
+            if (request.url.host ==
+                "a"
+            ) {
+                respondError(HttpStatusCode.NotFound)
+            } else {
+                respondError(HttpStatusCode.ServiceUnavailable)
+            }
+        }.download(listOf("https://a/f", "https://b/f"), out())
+        assertTrue(result is DownloadResult.Error)
+        assertEquals(1, hosts.count { it == "a" })
+        assertEquals(4, hosts.count { it == "b" })
     }
 }

@@ -6,14 +6,19 @@ import java.util.concurrent.ConcurrentHashMap
 object InstallResults {
 
     private val pending = ConcurrentHashMap<Int, CompletableDeferred<InstallOutcome>>()
+    private val abandoned = ConcurrentHashMap.newKeySet<Int>()
 
     fun register(sessionId: Int): CompletableDeferred<InstallOutcome> =
         CompletableDeferred<InstallOutcome>().also { pending[sessionId] = it }
 
-    fun complete(sessionId: Int, outcome: InstallOutcome): Boolean =
-        pending.remove(sessionId)?.complete(outcome) ?: false
+    fun isPending(sessionId: Int) = pending.containsKey(sessionId)
+
+    fun complete(sessionId: Int, outcome: InstallOutcome): Boolean {
+        if (abandoned.remove(sessionId)) return true
+        return pending.remove(sessionId)?.complete(outcome) ?: false
+    }
 
     fun forget(sessionId: Int) {
-        pending.remove(sessionId)
+        if (pending.remove(sessionId)?.isActive == true) abandoned += sessionId
     }
 }

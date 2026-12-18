@@ -35,7 +35,7 @@ val httpModule = module {
 
         install(HttpTimeout) {
             socketTimeoutMillis = 15000
-            connectTimeoutMillis = 15000
+            connectTimeoutMillis = 10000
         }
     }
 
@@ -45,7 +45,9 @@ val httpModule = module {
     singleOf(::RestService)
 }
 
+private const val MAX_ADDRESSES = 2
+
 private object Ipv4First : Dns {
     override fun lookup(hostname: String): List<InetAddress> =
-        Dns.SYSTEM.lookup(hostname).sortedBy { it is Inet6Address }
+        Dns.SYSTEM.lookup(hostname).sortedBy { it is Inet6Address }.take(MAX_ADDRESSES)
 }

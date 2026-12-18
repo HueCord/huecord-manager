@@ -2,6 +2,8 @@ package app.huecord.manager
 
 import app.huecord.manager.utils.hasRoomFor
 import app.huecord.manager.utils.isNewer
+import app.huecord.manager.utils.neededBytes
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -27,5 +29,13 @@ class VersionTest {
     fun spaceCheck() {
         assertTrue(hasRoomFor(usable = 800L * 1024 * 1024))
         assertFalse(hasRoomFor(usable = 300L * 1024 * 1024))
+    }
+
+    @Test
+    fun cachedDownloadsLowerTheSpaceNeeded() {
+        val mb = 1024L * 1024
+        assertEquals(700 * mb, neededBytes(cached = 0))
+        assertEquals(400 * mb, neededBytes(cached = 300 * mb))
+        assertEquals(250 * mb, neededBytes(cached = 600 * mb))
     }
 }

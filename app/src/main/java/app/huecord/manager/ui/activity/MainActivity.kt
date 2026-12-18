@@ -61,6 +61,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onResume() {
+        InstallPrompts.onActivityResuming()
         super.onResume()
         InstallPrompts.resumed = true
     }
@@ -72,7 +73,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
-        installScreenOf(intent)?.let { screen -> navigator?.push(screen) }
+        val screen = installScreenOf(intent) ?: return
+        val nav = navigator ?: return
+        if (nav.lastItem !is InstallerScreen) nav.push(screen)
     }
 
     private fun openPrompt() {
