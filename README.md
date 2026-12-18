@@ -76,10 +76,3 @@ Quer ajudar? Veja o [CONTRIBUTING.md](CONTRIBUTING.md).
 ## 📄 Licença
 
 Licenciado sob a OSL-3.0, veja [LICENSE](LICENSE). O HueCord Manager é baseado em outros projetos de código aberto, veja [CREDITS.md](CREDITS.md).
-
-<div align="center">
-<br>
-<img src="assets/logo.svg" width="48" alt="HueCord">
-<br>
-<sub>Feito com 💜 no Brasil · <a href="https://github.com/HueCord">HueCord</a></sub>
-</div>
