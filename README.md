@@ -11,7 +11,7 @@
 
 <h3>O jeito fácil de instalar e manter o <a href="https://github.com/HueCord/huecord">HueCord</a> atualizado.</h3>
 
-<a href="https://github.com/HueCord/huecord-manager/releases/latest"><img src="https://img.shields.io/badge/%E2%AC%87%EF%B8%8F%20Baixar%20o%20HueCord%20Manager-8B5CF6?style=for-the-badge" alt="Baixar o HueCord Manager" height="44"></a>
+<a href="https://github.com/HueCord/huecord-manager/releases/latest/download/HueCord-Manager.apk"><img src="https://img.shields.io/badge/Baixar%20o%20HueCord%20Manager-8B5CF6?style=for-the-badge" alt="Baixar o HueCord Manager" height="44"></a>
 
 </div>
 
