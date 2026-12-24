@@ -33,7 +33,7 @@ class InstallStep(private val apksDir: File) : Step() {
     override suspend fun run(runner: StepRunner) {
         runner.logger.i("Instalando os APKs")
         val files = apksIn(apksDir).takeIf { it.isNotEmpty() }
-            ?: error("Faltam os APKs da etapa de patches; provavelmente houve uma falha")
+            ?: error(context.getString(R.string.step_missing_apks))
 
         val installMethod = if (preferences.installMethod == InstallMethod.SHIZUKU &&
             !ShizukuPermissions.waitShizukuPermissions()

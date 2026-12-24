@@ -51,6 +51,8 @@
 > [!NOTE]
 > Se o Android pedir, permita a instalação de apps desta fonte. O HueCord é instalado ao lado do Discord oficial.
 
+O app está em português, inglês e espanhol. Ele segue o idioma do celular, e dá para trocar em **Configurações › Aparência › Idioma**.
+
 <img src="assets/divider.svg" width="100%" alt="">
 
 ## 👷 Código

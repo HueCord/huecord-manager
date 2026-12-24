@@ -1,6 +1,7 @@
 package app.huecord.manager.ui.activity
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -14,6 +15,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import app.huecord.manager.R
+import app.huecord.manager.domain.manager.LanguageManager
 import app.huecord.manager.installer.InstallPrompts
 import app.huecord.manager.ui.screen.home.HomeScreen
 import app.huecord.manager.ui.screen.installer.InstallerScreen
@@ -26,10 +28,16 @@ import cafe.adriel.voyager.navigator.Navigator
 import cafe.adriel.voyager.transitions.SlideTransition
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
+import org.koin.android.ext.android.get
 
 class MainActivity : ComponentActivity() {
 
     private var navigator: Navigator? = null
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        get<LanguageManager>().activityOverride()?.let(::applyOverrideConfiguration)
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()

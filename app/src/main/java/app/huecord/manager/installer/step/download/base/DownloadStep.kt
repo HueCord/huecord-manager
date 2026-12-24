@@ -92,7 +92,7 @@ abstract class DownloadStep : Step() {
                     context.showToast(R.string.msg_download_failed)
                     runner.downloadErrored = true
                 }
-                error("Não foi possível baixar $fileName. Verifique a internet e tente de novo.")
+                error(context.getString(R.string.step_download_failed, fileName))
             }
 
             DownloadResult.Cancelled -> {

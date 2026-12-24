@@ -32,6 +32,8 @@ class PreferenceManager(context: Context, paths: PathManager) :
 
     var autoClearCache by booleanPreference("auto_clear_cache", true)
 
+    var language by enumPreference("language", Language.SYSTEM)
+
     var theme by enumPreference("theme", Theme.SYSTEM)
 
     var updateDuration by enumPreference("update_duration", UpdateCheckerDuration.HOURLY)

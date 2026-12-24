@@ -1,0 +1,203 @@
+<resources>
+    <string name="cd_library_author">Autor: %1$s</string>
+    <string name="cd_library_license">Licença: %1$s</string>
+
+    <string name="msg_cleared_cache">Cache limpo com sucesso</string>
+    <string name="msg_load_fail">Não foi possível carregar os commits</string>
+    <string name="msg_coming_soon">Em breve</string>
+    <string name="msg_seven_left">Faltam 7 toques</string>
+    <string name="msg_five_left">Faltam 5 toques</string>
+    <string name="msg_two_left">Faltam 2 toques</string>
+    <string name="msg_loading">Carregando…</string>
+    <string name="msg_patches_unavailable">Patches indisponíveis</string>
+    <string name="msg_downgrade">Voltar versão</string>
+    <string name="msg_downgrade_disallowed">Não é possível voltar versão, tente desinstalar primeiro</string>
+    <string name="msg_unlocked">Agora você é um desenvolvedor</string>
+    <string name="msg_permission_grant">As permissões de arquivos são necessárias para usar o armazenamento compartilhado.</string>
+    <string name="msg_shizuku_denied">Não foi possível obter as permissões do Shizuku</string>
+    <string name="msg_try_again">Quer tentar de novo?</string>
+    <string name="msg_invalid_apk">O APK está corrompido, tente limpar o cache e reinstalar</string>
+    <string name="msg_download_cancelled">O download foi cancelado</string>
+    <string name="msg_download_failed">Falha no download</string>
+    <string name="msg_download_verify_failed">Não foi possível verificar o arquivo baixado, confira os registros para mais detalhes</string>
+    <string name="msg_copied">Copiado para a área de transferência</string>
+
+    <string name="group_download">Baixar APKs</string>
+    <string name="group_patch">Aplicando patches</string>
+    <string name="group_installing">Instalando</string>
+
+    <string name="step_dl_base">Baixando o APK base</string>
+    <string name="step_dl_lib">Baixando o APK de bibliotecas</string>
+    <string name="step_dl_lang">Baixando o APK de idioma</string>
+    <string name="step_dl_res">Baixando o APK de recursos</string>
+    <string name="step_dl_mod">Baixando o HueCord</string>
+
+    <string name="step_patch">Aplicando patches no Discord</string>
+    <string name="step_installing">Instalando os APKs</string>
+
+    <string name="installer_success">Instalado com sucesso</string>
+    <string name="installer_aborted">Instalação cancelada</string>
+
+    <string name="install_fail_generic">Não foi possível instalar o HueCord</string>
+    <string name="install_fail_blocked">O Android bloqueou a instalação. Na Samsung, desligue o Bloqueador automático em Configurações › Segurança; nos outros celulares, permita que o HueCord Manager instale apps</string>
+    <string name="install_fail_invalid">Os APKs gerados estão corrompidos. Toque em Limpar cache e tente de novo</string>
+    <string name="install_fail_conflict">Já existe um HueCord instalado com outra assinatura. Desinstale o HueCord atual e tente de novo</string>
+    <string name="install_fail_storage">Não há espaço livre suficiente para instalar</string>
+    <string name="install_fail_incompatible">O app não é compatível com este dispositivo</string>
+    <string name="install_fail_permission">Permita que o HueCord Manager instale apps e tente de novo</string>
+    <string name="install_fail_no_response">O Android não respondeu à instalação. Tente de novo</string>
+    <string name="install_prompt_title">Toque para instalar o HueCord</string>
+    <string name="install_prompt_text">A instalação está esperando a sua confirmação</string>
+    <string name="install_channel">Instalação</string>
+    <string name="msg_launch_failed">Não foi possível abrir o HueCord. Ele está instalado?</string>
+    <string name="install_running_title">Instalando o HueCord</string>
+    <string name="install_running_text">Pode usar outros apps, a instalação continua</string>
+    <string name="install_failed_title">A instalação falhou</string>
+    <string name="action_try_again_install">Tentar de novo</string>
+    <string name="install_fail_timeout">O tempo da instalação se esgotou</string>
+
+    <string name="status_ongoing">Em andamento</string>
+    <string name="status_successful">Concluído</string>
+    <string name="status_fail">Falhou</string>
+    <string name="status_queued">Na fila</string>
+
+    <string name="action_collapse">Recolher</string>
+    <string name="action_expand">Expandir</string>
+    <string name="action_back">Voltar</string>
+    <string name="action_copy_logs">Copiar registros</string>
+    <string name="action_clear_cache">Limpar cache</string>
+    <string name="action_confirm">Confirmar</string>
+    <string name="action_start_update">Iniciar atualização</string>
+    <string name="action_install">Instalar</string>
+    <string name="action_update">Atualizar</string>
+    <string name="action_reinstall">Reinstalar</string>
+    <string name="action_launch">Abrir</string>
+    <string name="action_uninstall">Desinstalar</string>
+    <string name="action_info">Informações</string>
+    <string name="action_retry">Tentar de novo</string>
+    <string name="action_open_about">Abrir sobre</string>
+    <string name="action_open_settings">Abrir configurações</string>
+    <string name="action_tap_to_install">Toque para instalar o HueCord para o Discord %1$s</string>
+    <string name="action_confirm_exit">Sair mesmo assim</string>
+    <string name="action_dismiss_nevermind">Deixa pra lá</string>
+    <string name="action_dismiss_no_thanks">Não, obrigado</string>
+    <string name="action_try_again">Tentar de novo</string>
+    <string name="action_previous_theme">Ver tema anterior</string>
+    <string name="action_next_theme">Ver próximo tema</string>
+    <string name="action_view_logs">Ver registros</string>
+    <string name="action_show_timestamp">Mostrar horário</string>
+    <string name="action_copy_log">Copiar registro</string>
+    <string name="action_save_logs">Salvar registros em arquivo</string>
+    <string name="action_share_logs">Compartilhar registros</string>
+    <string name="action_more_options">Mais opções</string>
+
+    <string name="msg_back_warning">Sair do instalador antes de ele terminar pode corromper os arquivos baixados. Tem certeza de que quer fazer isso?</string>
+
+    <string name="installer_cached">Em cache</string>
+
+    <string name="title_installer">Instalador</string>
+    <string name="title_home">Início</string>
+    <string name="title_settings">Configurações</string>
+    <string name="title_update">Atualização disponível!</string>
+    <string name="title_about">Sobre</string>
+    <string name="title_permission_grant">Conceder permissões</string>
+    <string name="title_update_available">Nova atualização do Discord disponível!</string>
+    <string name="title_warning">Aviso</string>
+    <string name="title_dl_failed">Falha no download</string>
+    <string name="title_logs">Registros</string>
+    <string name="title_os_libraries">Bibliotecas de código aberto</string>
+    <string name="title_libraries">Bibliotecas</string>
+
+    <string name="theme_system">Sistema</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Escuro</string>
+
+    <string name="duration_disabled">Desativado</string>
+    <string name="duration_fifteen_min">A cada 15 minutos</string>
+    <string name="duration_half_hour">A cada 30 minutos</string>
+    <string name="duration_hourly">A cada hora</string>
+    <string name="duration_bihourly">A cada 2 horas</string>
+    <string name="duration_twice_daily">Duas vezes por dia</string>
+    <string name="duration_daily">Diariamente</string>
+    <string name="duration_weekly">Semanalmente</string>
+
+    <string name="settings_appearance">Aparência</string>
+    <string name="settings_appearance_description">Mude o tema, as cores e o idioma</string>
+    <string name="settings_language">Idioma</string>
+    <string name="language_system">Idioma do celular</string>
+    <string name="settings_dynamic_color">Cor dinâmica</string>
+    <string name="settings_dynamic_color_description">Disponível só no Android 12 ou superior</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_check_updates">Procurar atualizações do Discord</string>
+
+    <string name="settings_customization">Personalização</string>
+    <string name="settings_customization_description">Personalize a sua instalação do HueCord</string>
+    <string name="settings_app_name">Nome do app</string>
+    <string name="settings_app_icon">Usar o ícone do HueCord</string>
+    <string name="settings_app_icon_description">Troca o ícone azul do Discord pelo ícone roxo do HueCord</string>
+
+    <string name="settings_advanced">Avançado</string>
+    <string name="settings_advanced_description">Altere o download e a instalação</string>
+    <string name="settings_mirror">Servidor de download</string>
+    <string name="mirror_default">Servidor padrão</string>
+    <string name="mirror_alternative">Servidor alternativo</string>
+    <string name="settings_auto_clear_cache">Limpar cache automaticamente</string>
+    <string name="settings_auto_clear_cache_description">Limpa o cache quando o Discord recebe uma atualização</string>
+
+    <string name="settings_developer">Só para desenvolvedores</string>
+    <string name="settings_developer_description">Estas configurações podem quebrar coisas se forem usadas do jeito errado</string>
+    <string name="settings_module_location">Local do módulo</string>
+    <string name="settings_module_location_description">Um módulo Xposed para usar no lugar do padrão.</string>
+    <string name="settings_module_location_reset">Redefinir local do módulo</string>
+    <string name="settings_patch_bundle_location">Local do pacote de patches</string>
+    <string name="settings_patch_bundle_location_description">Um arquivo .reseam para usar no lugar do padrão. Deixe vazio para usar a versão oficial.</string>
+    <string name="settings_package_name">Nome do pacote</string>
+    <string name="settings_debuggable">Depurável</string>
+    <string name="settings_debuggable_description">Ativar a flag de depuração</string>
+    <string name="settings_allow_downgrade">Permitir voltar versão</string>
+    <string name="settings_allow_downgrade_description">Ignora a verificação de versão do HueCord Manager. Útil se o seu dispositivo já permite voltar versão pelo root</string>
+
+    <string name="settings_logs_alternate_lines">Alternar cor das linhas</string>
+    <string name="settings_logs_line_wrap">Quebrar linhas</string>
+
+    <string name="update_description">O HueCord Manager %1$s está disponível!</string>
+
+    <string name="label_donate">Doar</string>
+    <string name="label_team">Equipe</string>
+    <string name="label_special_thanks">Agradecimentos especiais</string>
+    <string name="label_based_on">Baseado em</string>
+
+    <string name="battery_opt_title">Otimização de bateria</string>
+    <string name="battery_opt_description">É preciso desativar a otimização de bateria para que os downloads continuem funcionando em segundo plano ou com a tela desligada.</string>
+    <string name="battery_opt_confirm">Permitir</string>
+    <string name="battery_opt_dismiss">Depois</string>
+    <string name="battery_opt_error">Não foi possível abrir as configurações de otimização de bateria.</string>
+
+    <string name="version_target">Alvo: %1$s</string>
+    <string name="version_current">Atual: %1$s</string>
+    <string name="install_method">Método de instalação</string>
+    <string name="default_installer">PackageManager (recomendado)</string>
+
+    <string name="update_channel">Atualizações do Discord</string>
+
+    <string name="bundle_missing">Nenhum pacote de patches em %1$s</string>
+    <string name="bundle_download_failed">Não foi possível baixar os patches do HueCord. Verifique a internet e tente de novo</string>
+    <string name="bundle_download_cancelled">O download dos patches do HueCord foi cancelado</string>
+    <string name="bundle_too_old">%1$s foi feito para o Reseam %2$s, mas este Manager usa o %3$s</string>
+    <string name="bundle_needs_update">%1$s precisa do Reseam %2$s, atualize o HueCord Manager</string>
+    <string name="bundle_unreadable">Não foi possível ler os patches de %1$s: %2$s</string>
+    <string name="bundle_unknown_key">Os patches de %1$s foram assinados por uma chave desconhecida: %2$s</string>
+    <string name="bundle_versions">O pacote precisa fixar uma única versão do Discord, mas foram encontradas: %1$s</string>
+    <string name="bundle_unknown_version">O pacote fixa uma versão desconhecida do Discord: %1$s</string>
+
+    <string name="step_download_failed">Não foi possível baixar %1$s. Verifique a internet e tente de novo.</string>
+    <string name="step_no_space">Não há espaço livre suficiente. Libere pelo menos %1$d MB e tente de novo.</string>
+    <string name="step_missing_apks">Faltam os APKs da etapa de patches. Provavelmente houve uma falha</string>
+
+    <string name="role_lead">Desenvolvedor principal</string>
+    <string name="role_project">Desenvolveu o %1$s</string>
+    <string name="role_ios">Desenvolveu o tweak para iOS</string>
+    <string name="role_xposed">Desenvolveu o módulo Xposed</string>
+    <string name="role_installer">Desenvolveu o instalador, a biblioteca zip e partes do sistema de patches</string>
+    <string name="role_preferences">Desenvolveu o gerenciador de preferências</string>
+</resources>

@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
+import android.content.res.Configuration
 import android.system.Os
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -14,6 +15,7 @@ import app.huecord.manager.di.httpModule
 import app.huecord.manager.di.managerModule
 import app.huecord.manager.di.repositoryModule
 import app.huecord.manager.di.viewModelModule
+import app.huecord.manager.domain.manager.LanguageManager
 import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.domain.manager.UpdateCheckerDuration
 import app.huecord.manager.installer.InstallPrompts
@@ -29,7 +31,6 @@ class ManagerApplication : Application() {
         super.onCreate()
         Os.setenv("TMPDIR", cacheDir.absolutePath, false)
         ReseamAndroidHost.setClassLoader(classLoader)
-        initNotificationChannels()
 
         startKoin {
             androidContext(this@ManagerApplication)
@@ -40,6 +41,9 @@ class ManagerApplication : Application() {
                 repositoryModule,
             )
         }
+
+        get<LanguageManager>().restore()
+        initNotificationChannels()
 
         val prefs: PreferenceManager = get()
 
@@ -55,12 +59,18 @@ class ManagerApplication : Application() {
         }
     }
 
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        get<LanguageManager>().restore()
+        initNotificationChannels()
+    }
+
     private fun initNotificationChannels() {
         val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
         val updates = NotificationChannel(
             "${BuildConfig.APPLICATION_ID}.notifications.UPDATE",
-            "Atualizações do Discord",
+            getString(R.string.update_channel),
             NotificationManager.IMPORTANCE_DEFAULT,
         )
 

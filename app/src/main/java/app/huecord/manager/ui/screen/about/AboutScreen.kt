@@ -166,7 +166,7 @@ class AboutScreen : Screen {
                         Constants.TEAM_MEMBERS.forEachIndexed { i, member ->
                             ListItem(
                                 text = member.name,
-                                subtext = member.role,
+                                subtext = stringResource(member.roleRes, member.project),
                                 imageUrl = "https://github.com/${member.username}.png",
                                 onClick = {
                                     uriHandler.openUri("https://github.com/${member.username}")
@@ -196,7 +196,7 @@ class AboutScreen : Screen {
                         SPECIAL_THANKS.forEach { member ->
                             ListItem(
                                 text = member.name,
-                                subtext = member.role,
+                                subtext = stringResource(member.roleRes, member.project),
                                 imageUrl = "https://github.com/${member.username}.png",
                                 onClick = {
                                     uriHandler.openUri("https://github.com/${member.username}")

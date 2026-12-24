@@ -1,11 +1,13 @@
 package app.huecord.manager.installer.step
 
+import android.content.Context
 import android.os.Build
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.huecord.manager.BuildConfig
+import app.huecord.manager.R
 import app.huecord.manager.domain.manager.PathManager
 import app.huecord.manager.domain.manager.PreferenceManager
 import app.huecord.manager.installer.InstallLock
@@ -33,6 +35,7 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
 
     private val preferenceManager: PreferenceManager by inject()
     private val paths: PathManager by inject()
+    private val context: Context by inject()
     private val debugInfo = """
             ${BuildConfig.MOD_NAME} Manager v${BuildConfig.VERSION_NAME}
             Compilado a partir do commit ${BuildConfig.GIT_COMMIT} em ${BuildConfig.GIT_BRANCH} ${if (BuildConfig.GIT_LOCAL_CHANGES || BuildConfig.GIT_LOCAL_COMMITS) "(com alterações)" else ""}
@@ -102,7 +105,7 @@ class StepRunner(private val discordVersion: DiscordVersion) : KoinComponent {
         val needed = neededBytes(cached)
         if (!hasRoomFor(paths.freeBytes(), needed)) {
             val error = IllegalStateException(
-                "Não há espaço livre suficiente. Libere pelo menos ${needed / 1_048_576} MB e tente de novo.",
+                context.getString(R.string.step_no_space, needed / 1_048_576),
             )
             logger.e(error.message)
             failure = error.message

@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import app.huecord.manager.BuildConfig
+import app.huecord.manager.R
 import app.huecord.manager.domain.repository.RestRepository
 import app.huecord.manager.utils.DiscordVersion
 import app.huecord.manager.utils.bundleSources
@@ -57,7 +58,7 @@ class BundleManager(
         val custom = prefs.patchBundleLocation.takeIf { prefs.isDeveloper && it.isNotBlank() }
         if (custom != null) {
             val file = File(custom)
-            check(file.isFile) { "Nenhum pacote de patches em $custom" }
+            check(file.isFile) { context.getString(R.string.bundle_missing, custom) }
             return read(file, release = null)
         }
 
@@ -71,7 +72,7 @@ class BundleManager(
     }
 
     private fun cached(): PatchBundle {
-        check(file.exists() && prefs.moduleVersion.isNotEmpty()) { "Não foi possível baixar os patches do HueCord" }
+        check(file.exists() && prefs.moduleVersion.isNotEmpty()) { context.getString(R.string.bundle_download_failed) }
         return read(file, prefs.moduleVersion)
     }
 
@@ -85,8 +86,13 @@ class BundleManager(
                     validate = { runCatching { read(it, tag) }.isSuccess },
                 )
             ) {
-                is DownloadResult.Error -> error("Não foi possível baixar os patches do HueCord: ${result.debugReason}")
-                DownloadResult.Cancelled -> error("O download dos patches do HueCord foi cancelado")
+                is DownloadResult.Error -> {
+                    Log.w(TAG, "Can't download HueCord $tag: ${result.debugReason}")
+                    error(context.getString(R.string.bundle_download_failed))
+                }
+
+                DownloadResult.Cancelled -> error(context.getString(R.string.bundle_download_cancelled))
+
                 is DownloadResult.Success -> {}
             }
             val bundle = read(download, tag)
@@ -114,15 +120,15 @@ class BundleManager(
             null -> {}
 
             is Problem.BundleTooOld ->
-                error("$name foi feito para o Reseam ${problem.built}, mas este Manager usa o ${problem.running}")
+                error(context.getString(R.string.bundle_too_old, name, problem.built, problem.running))
 
             is Problem.EngineTooOld ->
-                error("$name precisa do Reseam ${problem.built}, atualize o HueCord Manager")
+                error(context.getString(R.string.bundle_needs_update, name, problem.built))
 
-            else -> error("Não foi possível ler os patches de $name: $problem")
+            else -> error(context.getString(R.string.bundle_unreadable, name, problem))
         }
         check(metadata.trusted || release == null) {
-            "Os patches de $name foram assinados por uma chave desconhecida: ${metadata.publicKey}"
+            context.getString(R.string.bundle_unknown_key, name, metadata.publicKey)
         }
 
         val versions = inspection.patches
@@ -131,13 +137,13 @@ class BundleManager(
             .flatMap { it.versions }
             .toSet()
         val version = versions.singleOrNull()
-            ?: error("O pacote precisa fixar uma única versão do Discord, mas foram encontradas: $versions")
+            ?: error(context.getString(R.string.bundle_versions, versions))
         return PatchBundle(
             file = file,
             signer = metadata.publicKey,
             release = release,
             discordVersion = DiscordVersion.fromVersionName(version)
-                ?: error("O pacote fixa uma versão desconhecida do Discord: $version"),
+                ?: error(context.getString(R.string.bundle_unknown_version, version)),
         )
     }
 

@@ -1,5 +1,6 @@
 package app.huecord.manager.ui.screen.settings
 
+import android.app.Activity
 import android.os.Build
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -19,12 +20,19 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.huecord.manager.R
+import app.huecord.manager.domain.manager.LanguageManager
 import app.huecord.manager.domain.manager.PreferenceManager
+import app.huecord.manager.ui.components.settings.SettingsItemChoice
 import app.huecord.manager.ui.components.settings.SettingsSwitch
 import app.huecord.manager.ui.widgets.settings.ThemePicker
 import app.huecord.manager.utils.DimenUtils
@@ -39,6 +47,9 @@ class AppearanceSettings : Screen {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun Content() {
         val prefs: PreferenceManager = get()
+        val languages: LanguageManager = get()
+        val ctx = LocalContext.current
+        var language by remember { mutableStateOf(languages.current) }
         val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
         Scaffold(
@@ -55,6 +66,18 @@ class AppearanceSettings : Screen {
                 ThemePicker(prefs = prefs)
 
                 Spacer(modifier = Modifier.height(16.dp))
+
+                SettingsItemChoice(
+                    label = stringResource(R.string.settings_language),
+                    pref = language,
+                    labelFactory = {
+                        ctx.getString(it.labelRes)
+                    },
+                    onPrefChange = {
+                        language = it
+                        languages.select(it, ctx as? Activity)
+                    },
+                )
 
                 SettingsSwitch(
                     label = stringResource(R.string.settings_dynamic_color),

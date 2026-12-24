@@ -1,5 +1,6 @@
 package app.huecord.manager.ui.screen.about
 
+import app.huecord.manager.R
 import app.huecord.manager.utils.TeamMember
 
 data class Project(val name: String, val license: String, val url: String)
@@ -13,13 +14,13 @@ val BASED_ON = listOf(
 )
 
 val SPECIAL_THANKS = listOf(
-    TeamMember("Pylix", "Desenvolveu o Bunny", "pylixonly"),
-    TeamMember("Fiery", "Desenvolveu o tweak para iOS", "FieryFlames"),
-    TeamMember("Maisy", "Desenvolveu o Vendetta", "maisymoe"),
-    TeamMember("Wing", "Desenvolveu o Manager", "wingio"),
-    TeamMember("Kasi", "Desenvolveu o módulo Xposed", "redstonekasi"),
-    TeamMember("rushii", "Desenvolveu o instalador, a biblioteca zip e partes do sistema de patches", "rushiiMachine"),
-    TeamMember("Xinto", "Desenvolveu o gerenciador de preferências", "X1nto"),
+    TeamMember("Pylix", R.string.role_project, "pylixonly", "Bunny"),
+    TeamMember("Fiery", R.string.role_ios, "FieryFlames"),
+    TeamMember("Maisy", R.string.role_project, "maisymoe", "Vendetta"),
+    TeamMember("Wing", R.string.role_project, "wingio", "Manager"),
+    TeamMember("Kasi", R.string.role_xposed, "redstonekasi"),
+    TeamMember("rushii", R.string.role_installer, "rushiiMachine"),
+    TeamMember("Xinto", R.string.role_preferences, "X1nto"),
 )
 
 fun hasLink(link: String) = link.isNotBlank()
