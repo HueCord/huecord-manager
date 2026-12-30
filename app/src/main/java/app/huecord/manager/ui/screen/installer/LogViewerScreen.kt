@@ -52,7 +52,9 @@ import org.koin.androidx.compose.get
 import org.koin.core.parameter.parametersOf
 
 @OptIn(ExperimentalMaterial3Api::class)
-class LogViewerScreen(val logs: List<LogEntry>) : Screen {
+class LogViewerScreen(logs: List<LogEntry>) : Screen {
+
+    val logs: List<LogEntry> = ArrayList(logs)
 
     @Composable
     override fun Content() {

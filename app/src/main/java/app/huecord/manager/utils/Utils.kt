@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.drawable.toBitmap
 import app.huecord.manager.BuildConfig
+import app.huecord.manager.R
 import java.io.BufferedReader
 import java.io.IOException
 import java.io.InputStreamReader
@@ -51,9 +52,11 @@ fun rememberFileSaveLauncher(
     val context = LocalContext.current
     return rememberLauncherForActivityResult(contract = ActivityResultContracts.CreateDocument(mimeType)) { uri ->
         uri?.let {
-            context.contentResolver.openOutputStream(uri).use { stream ->
-                stream?.write(content.toByteArray())
-            }
+            runCatching {
+                context.contentResolver.openOutputStream(uri).use { stream ->
+                    stream?.write(content.toByteArray())
+                }
+            }.onFailure { context.showToast(R.string.msg_logs_failed, short = false) }
         }
     }
 }

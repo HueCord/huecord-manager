@@ -21,6 +21,7 @@
     <string name="msg_download_failed">Error en la descarga</string>
     <string name="msg_download_verify_failed">No se pudo verificar el archivo descargado. Consulta los registros para más detalles</string>
     <string name="msg_copied">Copiado al portapapeles</string>
+    <string name="msg_logs_failed">No se pudieron guardar los registros. Revisa el espacio libre del teléfono</string>
 
     <string name="group_download">Descargar APK</string>
     <string name="group_patch">Aplicando parches</string>

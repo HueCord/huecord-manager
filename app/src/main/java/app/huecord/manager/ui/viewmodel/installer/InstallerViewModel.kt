@@ -123,7 +123,10 @@ class InstallerViewModel(
     }
 
     fun shareLogs(activityContext: Context) {
-        val saved = saveToAppStorage()
+        val saved = runCatching { saveToAppStorage() }.getOrElse {
+            activityContext.showToast(R.string.msg_logs_failed, short = false)
+            return
+        }
         val uri = FileProvider.getUriForFile(
             activityContext,
             BuildConfig.APPLICATION_ID + ".provider",

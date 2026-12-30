@@ -23,6 +23,7 @@
     <string name="msg_download_failed">Download failed</string>
     <string name="msg_download_verify_failed">Couldn’t verify the downloaded file. Check the logs for details</string>
     <string name="msg_copied">Copied to the clipboard</string>
+    <string name="msg_logs_failed">Couldn’t save the logs. Check the free space on your phone</string>
 
     <string name="group_download">Download APKs</string>
     <string name="group_patch">Applying patches</string>

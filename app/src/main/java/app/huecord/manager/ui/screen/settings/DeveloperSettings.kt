@@ -95,6 +95,7 @@ class DeveloperSettings : Screen {
                 SettingsButton(
                     label = stringResource(R.string.settings_module_location_reset),
                     onClick = {
+                        moduleLocation = paths.moduleApk.absolutePath
                         prefs.moduleLocation = paths.moduleApk
                     },
                 )

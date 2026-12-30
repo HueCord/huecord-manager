@@ -28,14 +28,18 @@ class ShizukuInstaller(private val context: Context) :
             val sessionId = Regex("""\[(\d+)]""").find(createResult)?.groupValues?.get(1)
                 ?: error("Não foi possível criar a sessão de instalação: $createResult")
 
-            apks.forEach {
-                executeShellCommand("pm install-write -S ${it.length()} $sessionId ${it.name} -", input = it)
-            }
+            runCatching {
+                apks.forEach {
+                    executeShellCommand("pm install-write -S ${it.length()} $sessionId ${it.name} -", input = it)
+                }
 
-            val commitResult = executeShellCommand("pm install-commit $sessionId")
-            check(commitResult.startsWith("Success") || commitResult.contains("Completed with warning(s)")) {
-                commitResult
-            }
+                val commitResult = executeShellCommand("pm install-commit $sessionId")
+                check(commitResult.startsWith("Success") || commitResult.contains("Completed with warning(s)")) {
+                    commitResult
+                }
+            }.onFailure {
+                runCatching { executeShellCommand("pm install-abandon $sessionId") }
+            }.getOrThrow()
         }.fold(
             onSuccess = {
                 installManager.getInstalled()

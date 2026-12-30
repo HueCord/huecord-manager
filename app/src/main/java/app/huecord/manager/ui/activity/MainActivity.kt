@@ -50,11 +50,11 @@ class MainActivity : ComponentActivity() {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
         }
 
-        val screen = installScreenOf(intent) ?: HomeScreen()
+        val screens = listOfNotNull(HomeScreen(), installScreenOf(intent))
 
         setContent {
             HueCordManagerTheme {
-                Navigator(screen) {
+                Navigator(screens) {
                     navigator = it
                     SlideTransition(it)
                 }
@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
 
     private fun installScreenOf(intent: Intent?): Screen? {
         if (intent?.action != Intents.Actions.INSTALL) return null
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return null
         val version = intent.getStringExtra(Intents.Extras.VERSION) ?: return null
         return DiscordVersion.fromVersionCode(version)?.let(::InstallerScreen)
     }

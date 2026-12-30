@@ -79,7 +79,9 @@ class PatchStep(private val outputDir: File) : Step() {
                 "packageName" to
                     OptionValue.Text(preferences.packageName.ifBlank { BuildConfig.MODDED_APP_PACKAGE_NAME }),
             ),
-            APP_NAME to mapOf("appName" to OptionValue.Text(preferences.appName)),
+            APP_NAME to mapOf(
+                "appName" to OptionValue.Text(preferences.appName.ifBlank { PreferenceManager.DEFAULT_APP_NAME }),
+            ),
         ),
     )
 

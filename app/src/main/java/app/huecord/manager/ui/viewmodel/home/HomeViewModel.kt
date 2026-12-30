@@ -37,6 +37,7 @@ import app.huecord.manager.utils.showToast
 import app.huecord.manager.utils.staleDownloads
 import cafe.adriel.voyager.core.model.ScreenModel
 import cafe.adriel.voyager.core.model.screenModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -145,7 +146,10 @@ class HomeViewModel(
                     }
                     installer.installApks(silent = !isMiui, update)
                 }
-            }.getOrElse { InstallOutcome.Failure(R.string.install_fail_generic, it.message) }
+            }.getOrElse {
+                if (it is CancellationException) throw it
+                InstallOutcome.Failure(R.string.install_fail_generic, it.message)
+            }
             isUpdating = false
 
             when (outcome) {

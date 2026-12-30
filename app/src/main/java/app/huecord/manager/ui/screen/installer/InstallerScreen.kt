@@ -56,9 +56,22 @@ class InstallerScreen(val version: DiscordVersion) : Screen {
 
     override val key: ScreenKey = "Installer-${UUID.randomUUID()}"
 
+    private var finishedIn: String? = null
+
+    internal val finishedBefore get() = finishedIn != null && finishedIn != currentProcess
+
+    internal fun finish(process: String = currentProcess) {
+        finishedIn = process
+    }
+
     @Composable
     override fun Content() {
         val nav = LocalNavigator.currentOrThrow
+        if (finishedBefore) {
+            LaunchedEffect(Unit) { nav.pop() }
+            return
+        }
+
         val activity = LocalContext.current as? ComponentActivity
         val viewModel: InstallerViewModel = getScreenModel {
             parametersOf(version)
@@ -66,6 +79,10 @@ class InstallerScreen(val version: DiscordVersion) : Screen {
 
         LaunchedEffect(viewModel.runner.currentStep) {
             viewModel.expandGroup(viewModel.runner.currentStep?.group)
+        }
+
+        LaunchedEffect(viewModel.runner.completed) {
+            if (viewModel.runner.completed && viewModel.runner.failure == null) finish()
         }
 
         val intentListener: (Intent) -> Unit = remember {
@@ -239,3 +256,5 @@ class InstallerScreen(val version: DiscordVersion) : Screen {
         )
     }
 }
+
+private val currentProcess = UUID.randomUUID().toString()

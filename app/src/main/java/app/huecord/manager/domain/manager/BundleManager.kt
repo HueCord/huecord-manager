@@ -64,10 +64,11 @@ class BundleManager(
 
         val tag = repo.getLatestRelease(BuildConfig.REPO, listOf(BUNDLE_ASSET))?.tagName
             ?: repo.getMirrorTag(BuildConfig.REPO)
-        if (tag == null || (tag == prefs.moduleVersion && file.exists())) return cached()
-        return runCatching { download(tag) }.getOrElse { error ->
+        if (tag == null) return cached()
+        val saved = if (tag == prefs.moduleVersion && file.exists()) runCatching { cached() } else null
+        return saved?.getOrNull() ?: runCatching { download(tag) }.getOrElse { error ->
             Log.w(TAG, "Can't use HueCord $tag", error)
-            runCatching { cached() }.getOrNull() ?: throw error
+            runCatching { cached() }.getOrNull() ?: throw saved?.exceptionOrNull() ?: error
         }
     }
 
